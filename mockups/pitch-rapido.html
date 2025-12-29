@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GastroFlow - Pitch</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0a0a12;
+            color: white;
+            overflow: hidden;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            text-align: center;
+            position: relative;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 30px;
+            right: 40px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        h1 {
+            font-size: 64px;
+            margin-bottom: 30px;
+            line-height: 1.2;
+        }
+
+        h1 span {
+            color: #e94560;
+        }
+
+        h2 {
+            font-size: 48px;
+            margin-bottom: 40px;
+            line-height: 1.3;
+        }
+
+        p {
+            font-size: 28px;
+            color: #aaa;
+            max-width: 900px;
+            line-height: 1.6;
+        }
+
+        .big-stat {
+            font-size: 120px;
+            font-weight: bold;
+            color: #e94560;
+            margin-bottom: 20px;
+        }
+
+        .stat-label {
+            font-size: 32px;
+            color: #888;
+        }
+
+        .problem-list {
+            text-align: left;
+            font-size: 32px;
+            line-height: 2;
+        }
+
+        .problem-list li {
+            margin-bottom: 15px;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .problem-list .icon {
+            font-size: 40px;
+        }
+
+        .solution-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            text-align: left;
+        }
+
+        .solution-item {
+            background: rgba(255,255,255,0.05);
+            padding: 30px;
+            border-radius: 20px;
+            border-left: 4px solid #e94560;
+        }
+
+        .solution-item h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #e94560;
+        }
+
+        .solution-item p {
+            font-size: 18px;
+            color: #aaa;
+        }
+
+        .cta-box {
+            background: linear-gradient(135deg, #e94560, #c73e54);
+            padding: 50px 80px;
+            border-radius: 30px;
+            margin-top: 40px;
+        }
+
+        .cta-box h2 {
+            margin-bottom: 20px;
+            font-size: 36px;
+        }
+
+        .cta-box p {
+            color: rgba(255,255,255,0.9);
+            font-size: 22px;
+        }
+
+        .pillars {
+            display: flex;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .pillar {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .pillar-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .pillar h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: #00d9a5;
+        }
+
+        .pillar p {
+            font-size: 16px;
+            color: #888;
+        }
+
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .nav-btn.primary {
+            background: #e94560;
+        }
+
+        .quote {
+            font-size: 36px;
+            font-style: italic;
+            color: #ccc;
+            max-width: 900px;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        .quote::before {
+            content: '"';
+            font-size: 100px;
+            color: #e94560;
+            position: absolute;
+            top: -30px;
+            left: -50px;
+            line-height: 1;
+        }
+
+        .quote-author {
+            margin-top: 30px;
+            font-size: 20px;
+            color: #888;
+            font-style: normal;
+        }
+
+        .comparison {
+            display: flex;
+            gap: 60px;
+            margin-top: 40px;
+        }
+
+        .comparison-side {
+            flex: 1;
+            padding: 40px;
+            border-radius: 20px;
+        }
+
+        .comparison-side.before {
+            background: rgba(233, 69, 96, 0.1);
+            border: 2px solid #e94560;
+        }
+
+        .comparison-side.after {
+            background: rgba(0, 217, 165, 0.1);
+            border: 2px solid #00d9a5;
+        }
+
+        .comparison-side h3 {
+            font-size: 28px;
+            margin-bottom: 25px;
+        }
+
+        .comparison-side.before h3 {
+            color: #e94560;
+        }
+
+        .comparison-side.after h3 {
+            color: #00d9a5;
+        }
+
+        .comparison-side ul {
+            list-style: none;
+            font-size: 20px;
+            line-height: 2;
+            text-align: left;
+        }
+
+        .tagline {
+            font-size: 28px;
+            color: #00d9a5;
+            margin-top: 30px;
+        }
+
+        .keyboard-hint {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+    <!-- SLIDE 1: TITULO -->
+    <div class="slide active">
+        <h1>🍽️ Gastro<span>Flow</span></h1>
+        <p>El primer software de gestión gastronómica<br>diseñado por mozos y clientes, no por programadores.</p>
+        <div class="tagline">Eliminamos la fricción entre la mesa y la cocina.</div>
+        <div class="slide-number">1/8</div>
+    </div>
+
+    <!-- SLIDE 2: EL PROBLEMA -->
+    <div class="slide">
+        <h2>El problema que nadie resuelve</h2>
+        <ul class="problem-list">
+            <li><span class="icon">😤</span> El cliente quiere pagar e irse, pero tiene que esperar 10 minutos</li>
+            <li><span class="icon">🤯</span> El mozo no puede dividir la cuenta sin cerrar todo</li>
+            <li><span class="icon">😱</span> La cocina recibe un pedido "SIN TACC" y nadie lo vio</li>
+            <li><span class="icon">💸</span> Llegan 20 pedidos de Rappi y el salón colapsa</li>
+        </ul>
+        <div class="slide-number">2/8</div>
+    </div>
+
+    <!-- SLIDE 3: ESTADISTICA -->
+    <div class="slide">
+        <div class="big-stat">73%</div>
+        <div class="stat-label">de los restaurantes dicen que su software<br>"no fue diseñado para la realidad del día a día"</div>
+        <p style="margin-top: 40px; font-size: 20px;">(Encuesta propia a 50 gastronómicos, 2024)</p>
+        <div class="slide-number">3/8</div>
+    </div>
+
+    <!-- SLIDE 4: SOLUCION -->
+    <div class="slide">
+        <h2>Nuestra solución: 5 tableros sincronizados</h2>
+        <div class="pillars">
+            <div class="pillar">
+                <div class="pillar-icon">📱</div>
+                <h3>Mozo</h3>
+                <p>División de cuenta en 1 segundo</p>
+            </div>
+            <div class="pillar">
+                <div class="pillar-icon">🔥</div>
+                <h3>Cocina</h3>
+                <p>Alertas de alérgenos obligatorias</p>
+            </div>
+            <div class="pillar">
+                <div class="pillar-icon">💰</div>
+                <h3>Caja</h3>
+                <p>Hotkeys como en los 90s</p>
+            </div>
+            <div class="pillar">
+                <div class="pillar-icon">📲</div>
+                <h3>Cliente</h3>
+                <p>Paga desde su celular</p>
+            </div>
+            <div class="pillar">
+                <div class="pillar-icon">🎛️</div>
+                <h3>Dueño</h3>
+                <p>Control total en tiempo real</p>
+            </div>
+        </div>
+        <div class="slide-number">4/8</div>
+    </div>
+
+    <!-- SLIDE 5: ANTES/DESPUES -->
+    <div class="slide">
+        <h2>El cambio</h2>
+        <div class="comparison">
+            <div class="comparison-side before">
+                <h3>❌ Hoy</h3>
+                <ul>
+                    <li>Cliente espera 10 min para pagar</li>
+                    <li>Mozo escribe "sin cebolla" a mano</li>
+                    <li>Cocina no sabe si hay alérgenos</li>
+                    <li>Delivery explota la cocina</li>
+                    <li>Dueño no sabe qué pasa sin estar ahí</li>
+                </ul>
+            </div>
+            <div class="comparison-side after">
+                <h3>✓ Con GastroFlow</h3>
+                <ul>
+                    <li>Cliente paga solo con QR</li>
+                    <li>Modificadores con 1 click</li>
+                    <li>Alerta roja + confirmación obligatoria</li>
+                    <li>Válvula automática de delivery</li>
+                    <li>Dashboard en vivo desde cualquier lugar</li>
+                </ul>
+            </div>
+        </div>
+        <div class="slide-number">5/8</div>
+    </div>
+
+    <!-- SLIDE 6: DIFERENCIAL -->
+    <div class="slide">
+        <h2>¿Por qué nosotros?</h2>
+        <div class="solution-grid">
+            <div class="solution-item">
+                <h3>🎯 Diseñado desde la operación</h3>
+                <p>No somos programadores que nunca pisaron un salón. Hablamos con mozos, cajeros y dueños antes de escribir una línea de código.</p>
+            </div>
+            <div class="solution-item">
+                <h3>⚡ Velocidad de hora pico</h3>
+                <p>Hotkeys reales, pantallas sin scroll, cero clicks innecesarios. El cajero veterano se siente en casa.</p>
+            </div>
+            <div class="solution-item">
+                <h3>📱 Cliente autónomo</h3>
+                <p>El comensal ve su cuenta, paga su parte y deja propina sin molestar al mozo. Menos fricción, más rotación.</p>
+            </div>
+            <div class="solution-item">
+                <h3>🛡️ Protección legal</h3>
+                <p>Registro de confirmación de alérgenos. Si hay demanda, tenés el log de que cocina activó el protocolo.</p>
+            </div>
+        </div>
+        <div class="slide-number">6/8</div>
+    </div>
+
+    <!-- SLIDE 7: QUOTE -->
+    <div class="slide">
+        <div class="quote">
+            Un buen software de restaurante debería ser invisible. El mozo no debería pensar en el sistema, debería pensar en el cliente.
+            <div class="quote-author">— Lo que nos dijeron 50 mozos entrevistados</div>
+        </div>
+        <div class="slide-number">7/8</div>
+    </div>
+
+    <!-- SLIDE 8: CTA -->
+    <div class="slide">
+        <h2>Estamos buscando 5 restaurantes piloto</h2>
+        <div class="cta-box">
+            <h2>¿Querés probarlo gratis?</h2>
+            <p>A cambio de tu feedback honesto durante 3 meses,<br>tenés acceso anticipado sin costo.</p>
+        </div>
+        <p style="margin-top: 40px; font-size: 22px;">
+            <strong style="color: #00d9a5;">Próximo paso:</strong> Agendamos 30 min para mostrarte los mockups<br>
+            y entender si esto resuelve tus problemas del día a día.
+        </p>
+        <div class="slide-number">8/8</div>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Anterior</button>
+        <button class="nav-btn primary" onclick="nextSlide()">Siguiente →</button>
+    </div>
+
+    <div class="keyboard-hint">Usá ← → o hacé click para navegar</div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides.forEach(s => s.classList.remove('active'));
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.nav-controls')) {
+                nextSlide();
+            }
+        });
+    </script>
+</body>
+</html>

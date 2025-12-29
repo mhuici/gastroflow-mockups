@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal Mozo - GastroFlow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #1a1a2e;
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            height: 100vh;
+        }
+
+        /* === HEADER === */
+        .header {
+            background: #16213e;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #0f3460;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e94560;
+        }
+
+        .mozo-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mozo-name {
+            background: #0f3460;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .time {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* === SALON VIEW === */
+        .main-area {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .salon {
+            flex: 1;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .salon-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 800px;
+        }
+
+        .mesa {
+            aspect-ratio: 1;
+            background: #16213e;
+            border: 3px solid #0f3460;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .mesa:hover {
+            transform: scale(1.05);
+            border-color: #e94560;
+        }
+
+        .mesa.selected {
+            border-color: #e94560;
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .mesa.libre {
+            border-color: #00d9a5;
+        }
+
+        .mesa.ocupada {
+            background: #1e3a5f;
+            border-color: #ffc107;
+        }
+
+        .mesa.por-cobrar {
+            background: #3d1a1a;
+            border-color: #e94560;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(233, 69, 96, 0.4); }
+            50% { box-shadow: 0 0 20px 5px rgba(233, 69, 96, 0.4); }
+        }
+
+        .mesa-numero {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .mesa-estado {
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+
+        .mesa-total {
+            position: absolute;
+            bottom: 8px;
+            background: #e94560;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .mesa-comensales {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #0f3460;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        /* === PANEL LATERAL === */
+        .panel {
+            background: #16213e;
+            border-left: 1px solid #0f3460;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .panel-header {
+            padding: 20px;
+            border-bottom: 1px solid #0f3460;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .panel-mesa {
+            color: #e94560;
+        }
+
+        /* === TABS === */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #0f3460;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            background: #1e3a5f;
+        }
+
+        .tab.active {
+            border-bottom-color: #e94560;
+            background: #1e3a5f;
+        }
+
+        /* === PEDIDO VIEW === */
+        .panel-content {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pedido-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .pedido-item {
+            background: #1e3a5f;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: grab;
+            transition: all 0.2s;
+        }
+
+        .pedido-item:hover {
+            background: #264a6e;
+        }
+
+        .pedido-item.dragging {
+            opacity: 0.5;
+            transform: scale(1.02);
+        }
+
+        .pedido-item.alergia {
+            border-left: 4px solid #ff4444;
+            background: linear-gradient(90deg, rgba(255,68,68,0.2) 0%, #1e3a5f 30%);
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-nombre {
+            font-weight: 500;
+        }
+
+        .item-mods {
+            font-size: 12px;
+            color: #ff9800;
+            margin-top: 3px;
+        }
+
+        .item-alergia {
+            font-size: 11px;
+            color: #ff4444;
+            font-weight: bold;
+            margin-top: 3px;
+        }
+
+        .item-precio {
+            font-weight: bold;
+            color: #00d9a5;
+        }
+
+        .item-estado {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+
+        .estado-pendiente { background: #ffc107; }
+        .estado-preparando { background: #2196f3; }
+        .estado-listo { background: #00d9a5; }
+        .estado-entregado { background: #9e9e9e; }
+
+        /* === MENU CATEGORIAS === */
+        .menu-section {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .menu-section.active {
+            display: flex;
+        }
+
+        .categorias {
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            overflow-x: auto;
+            border-bottom: 1px solid #0f3460;
+        }
+
+        .categoria {
+            background: #0f3460;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .categoria:hover, .categoria.active {
+            background: #e94560;
+        }
+
+        .productos-grid {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            align-content: start;
+        }
+
+        .producto {
+            background: #1e3a5f;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .producto:hover {
+            background: #264a6e;
+            transform: scale(1.02);
+        }
+
+        .producto.agotado {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .producto-nombre {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .producto-precio {
+            color: #00d9a5;
+            font-weight: bold;
+        }
+
+        .producto-stock {
+            font-size: 11px;
+            color: #ffc107;
+            margin-top: 5px;
+        }
+
+        /* === DIVISION DE CUENTA === */
+        .division-section {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .division-section.active {
+            display: flex;
+        }
+
+        .division-header {
+            padding: 15px;
+            border-bottom: 1px solid #0f3460;
+            text-align: center;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .cuentas-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .cuenta {
+            background: #1e3a5f;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .cuenta-header {
+            background: #0f3460;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cuenta-titulo {
+            font-weight: bold;
+        }
+
+        .cuenta-total {
+            color: #00d9a5;
+            font-weight: bold;
+        }
+
+        .cuenta-items {
+            padding: 10px;
+            min-height: 60px;
+            border: 2px dashed transparent;
+            transition: all 0.2s;
+        }
+
+        .cuenta-items.drag-over {
+            border-color: #e94560;
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        .cuenta-item {
+            background: #16213e;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            cursor: grab;
+            font-size: 14px;
+        }
+
+        .add-cuenta-btn {
+            background: transparent;
+            border: 2px dashed #0f3460;
+            padding: 15px;
+            border-radius: 8px;
+            color: #666;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .add-cuenta-btn:hover {
+            border-color: #e94560;
+            color: #e94560;
+        }
+
+        /* === FOOTER ACTIONS === */
+        .panel-footer {
+            padding: 15px;
+            border-top: 1px solid #0f3460;
+        }
+
+        .total-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #0f3460;
+            margin-bottom: 15px;
+        }
+
+        .total-label {
+            font-size: 18px;
+        }
+
+        .total-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00d9a5;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .btn-marchar {
+            background: linear-gradient(135deg, #e94560, #c73e54);
+            color: white;
+        }
+
+        .btn-cobrar {
+            background: linear-gradient(135deg, #00d9a5, #00b388);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #0f3460;
+            color: white;
+        }
+
+        .btn-full {
+            grid-column: span 2;
+        }
+
+        /* === MODAL === */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 25px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modificadores {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mod-btn {
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 2px solid #0f3460;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mod-btn:hover {
+            border-color: #e94560;
+        }
+
+        .mod-btn.quitar {
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+
+        .mod-btn.quitar.active {
+            background: #ff4444;
+            color: white;
+        }
+
+        .mod-btn.agregar {
+            border-color: #00d9a5;
+            color: #00d9a5;
+        }
+
+        .mod-btn.agregar.active {
+            background: #00d9a5;
+            color: white;
+        }
+
+        .mod-btn.alergia-btn {
+            border-color: #ff4444;
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff4444;
+            font-weight: bold;
+        }
+
+        .mod-btn.alergia-btn.active {
+            background: #ff4444;
+            color: white;
+            animation: pulse-fast 1s infinite;
+        }
+
+        @keyframes pulse-fast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions .btn {
+            flex: 1;
+        }
+
+        /* === NOTIFICACIONES === */
+        .notificacion {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #00d9a5;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            transform: translateX(150%);
+            transition: transform 0.3s;
+            z-index: 1001;
+        }
+
+        .notificacion.active {
+            transform: translateX(0);
+        }
+
+        .notificacion.error {
+            background: #e94560;
+        }
+
+        /* === LEYENDA === */
+        .leyenda {
+            padding: 15px 20px;
+            background: #0f3460;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .leyenda-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .leyenda-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 2px solid;
+        }
+
+        .leyenda-libre { border-color: #00d9a5; background: transparent; }
+        .leyenda-ocupada { border-color: #ffc107; background: #1e3a5f; }
+        .leyenda-cobrar { border-color: #e94560; background: #3d1a1a; }
+
+        /* === EMPTY STATE === */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- AREA PRINCIPAL - SALON -->
+        <div class="main-area">
+            <div class="header">
+                <div class="logo">🍽️ GastroFlow</div>
+                <div class="mozo-info">
+                    <span class="mozo-name">👤 Carlos M.</span>
+                    <span class="time" id="clock">21:45</span>
+                </div>
+            </div>
+
+            <div class="salon">
+                <div class="salon-grid">
+                    <!-- Mesas generadas dinámicamente -->
+                </div>
+            </div>
+
+            <div class="leyenda">
+                <div class="leyenda-item">
+                    <div class="leyenda-color leyenda-libre"></div>
+                    <span>Libre</span>
+                </div>
+                <div class="leyenda-item">
+                    <div class="leyenda-color leyenda-ocupada"></div>
+                    <span>Ocupada</span>
+                </div>
+                <div class="leyenda-item">
+                    <div class="leyenda-color leyenda-cobrar"></div>
+                    <span>Por cobrar</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL LATERAL -->
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Mesa <span class="panel-mesa" id="mesa-seleccionada">-</span></span>
+                <span id="comensales-count">0 comensales</span>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" data-tab="pedido">📋 Pedido</div>
+                <div class="tab" data-tab="menu">➕ Agregar</div>
+                <div class="tab" data-tab="division">💳 Dividir</div>
+            </div>
+
+            <div class="panel-content">
+                <!-- TAB: PEDIDO ACTUAL -->
+                <div class="pedido-section menu-section active" data-content="pedido">
+                    <div class="pedido-items" id="pedido-items">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🍽️</div>
+                            <p>Selecciona una mesa para ver el pedido</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: AGREGAR ITEMS -->
+                <div class="menu-section" data-content="menu">
+                    <div class="categorias">
+                        <div class="categoria active" data-cat="entradas">Entradas</div>
+                        <div class="categoria" data-cat="principales">Principales</div>
+                        <div class="categoria" data-cat="bebidas">Bebidas</div>
+                        <div class="categoria" data-cat="postres">Postres</div>
+                    </div>
+                    <div class="productos-grid" id="productos-grid">
+                        <!-- Productos dinámicos -->
+                    </div>
+                </div>
+
+                <!-- TAB: DIVIDIR CUENTA -->
+                <div class="division-section" data-content="division">
+                    <div class="division-header">
+                        Arrastrá los items para dividir la cuenta
+                    </div>
+                    <div class="cuentas-container" id="cuentas-container">
+                        <!-- Cuentas dinámicas -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-footer">
+                <div class="total-line">
+                    <span class="total-label">Total Mesa</span>
+                    <span class="total-amount" id="total-mesa">$0</span>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="marcharParcial()">
+                        🔥 Marchar Entradas
+                    </button>
+                    <button class="btn btn-marchar" onclick="marcharTodo()">
+                        🚀 Marchar Todo
+                    </button>
+                    <button class="btn btn-cobrar btn-full" onclick="cobrar()">
+                        💰 Cobrar Mesa
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MODIFICADORES -->
+    <div class="modal-overlay" id="modal-modificadores">
+        <div class="modal">
+            <h3 class="modal-title" id="modal-producto-nombre">Hamburguesa Clásica</h3>
+
+            <p style="color: #aaa; margin-bottom: 10px; font-size: 14px;">Quitar:</p>
+            <div class="modificadores">
+                <button class="mod-btn quitar" data-mod="sin-cebolla">Sin Cebolla</button>
+                <button class="mod-btn quitar" data-mod="sin-tomate">Sin Tomate</button>
+                <button class="mod-btn quitar" data-mod="sin-lechuga">Sin Lechuga</button>
+                <button class="mod-btn quitar" data-mod="sin-mayo">Sin Mayo</button>
+            </div>
+
+            <p style="color: #aaa; margin-bottom: 10px; font-size: 14px;">Agregar:</p>
+            <div class="modificadores">
+                <button class="mod-btn agregar" data-mod="extra-queso">+ Queso</button>
+                <button class="mod-btn agregar" data-mod="extra-bacon">+ Bacon</button>
+                <button class="mod-btn agregar" data-mod="extra-huevo">+ Huevo</button>
+            </div>
+
+            <p style="color: #ff4444; margin-bottom: 10px; font-size: 14px; font-weight: bold;">⚠️ Alergias:</p>
+            <div class="modificadores">
+                <button class="mod-btn alergia-btn" data-mod="sin-tacc">SIN TACC</button>
+                <button class="mod-btn alergia-btn" data-mod="sin-lactosa">SIN LACTOSA</button>
+                <button class="mod-btn alergia-btn" data-mod="sin-mani">SIN MANÍ</button>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+                <button class="btn btn-marchar" onclick="confirmarItem()">Agregar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACION -->
+    <div class="notificacion" id="notificacion"></div>
+
+    <script>
+        // === DATOS DE EJEMPLO ===
+        const mesas = [
+            { id: 1, estado: 'libre', comensales: 0, pedido: [], total: 0 },
+            { id: 2, estado: 'ocupada', comensales: 4, pedido: [
+                { nombre: 'Empanadas x6', precio: 4500, estado: 'entregado' },
+                { nombre: 'Hamburguesa Clásica', precio: 7800, mods: ['Sin cebolla'], estado: 'preparando' },
+                { nombre: 'Milanesa Napolitana', precio: 9200, estado: 'preparando', alergia: 'SIN TACC' },
+                { nombre: 'Cerveza Artesanal', precio: 3500, estado: 'entregado' },
+                { nombre: 'Coca-Cola', precio: 2000, estado: 'entregado' }
+            ], total: 27000 },
+            { id: 3, estado: 'libre', comensales: 0, pedido: [], total: 0 },
+            { id: 4, estado: 'por-cobrar', comensales: 2, pedido: [
+                { nombre: 'Pizza Muzzarella', precio: 8500, estado: 'entregado' },
+                { nombre: 'Agua con gas', precio: 1500, estado: 'entregado' },
+                { nombre: 'Flan con dulce', precio: 3200, estado: 'entregado' }
+            ], total: 13200 },
+            { id: 5, estado: 'ocupada', comensales: 6, pedido: [
+                { nombre: 'Tabla de Picada', precio: 12000, estado: 'listo' },
+                { nombre: 'Bife de Chorizo', precio: 14500, estado: 'pendiente' },
+                { nombre: 'Salmón Grillé', precio: 16800, estado: 'pendiente', alergia: 'SIN LACTOSA' },
+                { nombre: 'Vino Malbec', precio: 9500, estado: 'entregado' },
+            ], total: 52800 },
+            { id: 6, estado: 'libre', comensales: 0, pedido: [], total: 0 },
+            { id: 7, estado: 'ocupada', comensales: 3, pedido: [
+                { nombre: 'Ensalada César', precio: 6500, estado: 'preparando' },
+                { nombre: 'Ravioles', precio: 8900, estado: 'pendiente' },
+            ], total: 15400 },
+            { id: 8, estado: 'libre', comensales: 0, pedido: [], total: 0 },
+        ];
+
+        const menu = {
+            entradas: [
+                { nombre: 'Empanadas x6', precio: 4500, stock: 15 },
+                { nombre: 'Tabla de Picada', precio: 12000, stock: 5 },
+                { nombre: 'Provoleta', precio: 5800, stock: 8 },
+                { nombre: 'Bruschetta', precio: 4200, stock: 12 },
+            ],
+            principales: [
+                { nombre: 'Hamburguesa Clásica', precio: 7800, stock: 10 },
+                { nombre: 'Milanesa Napolitana', precio: 9200, stock: 6 },
+                { nombre: 'Bife de Chorizo', precio: 14500, stock: 4 },
+                { nombre: 'Salmón Grillé', precio: 16800, stock: 2 },
+                { nombre: 'Pizza Muzzarella', precio: 8500, stock: 8 },
+                { nombre: 'Ravioles', precio: 8900, stock: 7 },
+            ],
+            bebidas: [
+                { nombre: 'Cerveza Artesanal', precio: 3500, stock: 20 },
+                { nombre: 'Coca-Cola', precio: 2000, stock: 30 },
+                { nombre: 'Agua con gas', precio: 1500, stock: 25 },
+                { nombre: 'Vino Malbec', precio: 9500, stock: 6 },
+                { nombre: 'Fernet', precio: 4500, stock: 10 },
+            ],
+            postres: [
+                { nombre: 'Flan con dulce', precio: 3200, stock: 8 },
+                { nombre: 'Tiramisú', precio: 4500, stock: 0 },
+                { nombre: 'Brownie', precio: 3800, stock: 5 },
+                { nombre: 'Helado x3', precio: 3500, stock: 10 },
+            ]
+        };
+
+        let mesaActual = null;
+        let productoSeleccionado = null;
+        let modificadoresActivos = [];
+        let alergiasActivas = [];
+        let categoriaActual = 'entradas';
+
+        // === INICIALIZACIÓN ===
+        function init() {
+            renderMesas();
+            renderProductos('entradas');
+            setupTabs();
+            setupCategorias();
+            setupDragAndDrop();
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent =
+                now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // === RENDER MESAS ===
+        function renderMesas() {
+            const grid = document.querySelector('.salon-grid');
+            grid.innerHTML = mesas.map(mesa => `
+                <div class="mesa ${mesa.estado} ${mesaActual?.id === mesa.id ? 'selected' : ''}"
+                     onclick="seleccionarMesa(${mesa.id})">
+                    ${mesa.comensales > 0 ? `<span class="mesa-comensales">${mesa.comensales}</span>` : ''}
+                    <span class="mesa-numero">${mesa.id}</span>
+                    <span class="mesa-estado">${mesa.estado.replace('-', ' ')}</span>
+                    ${mesa.total > 0 ? `<span class="mesa-total">$${mesa.total.toLocaleString()}</span>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // === SELECCIONAR MESA ===
+        function seleccionarMesa(id) {
+            mesaActual = mesas.find(m => m.id === id);
+            document.getElementById('mesa-seleccionada').textContent = id;
+            document.getElementById('comensales-count').textContent =
+                `${mesaActual.comensales} comensales`;
+            renderMesas();
+            renderPedido();
+            renderDivision();
+            updateTotal();
+        }
+
+        // === RENDER PEDIDO ===
+        function renderPedido() {
+            const container = document.getElementById('pedido-items');
+
+            if (!mesaActual || mesaActual.pedido.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🍽️</div>
+                        <p>${mesaActual ? 'Mesa sin pedidos' : 'Selecciona una mesa'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = mesaActual.pedido.map((item, idx) => `
+                <div class="pedido-item ${item.alergia ? 'alergia' : ''}"
+                     draggable="true"
+                     data-idx="${idx}">
+                    <div class="item-info">
+                        <div class="item-nombre">${item.nombre}</div>
+                        ${item.mods ? `<div class="item-mods">${item.mods.join(', ')}</div>` : ''}
+                        ${item.alergia ? `<div class="item-alergia">⚠️ ${item.alergia}</div>` : ''}
+                    </div>
+                    <span class="item-precio">$${item.precio.toLocaleString()}</span>
+                    <div class="item-estado estado-${item.estado}" title="${item.estado}"></div>
+                </div>
+            `).join('');
+        }
+
+        // === RENDER PRODUCTOS ===
+        function renderProductos(categoria) {
+            const grid = document.getElementById('productos-grid');
+            const productos = menu[categoria] || [];
+
+            grid.innerHTML = productos.map(prod => `
+                <div class="producto ${prod.stock === 0 ? 'agotado' : ''}"
+                     onclick="abrirModificadores('${prod.nombre}', ${prod.precio})">
+                    <div class="producto-nombre">${prod.nombre}</div>
+                    <div class="producto-precio">$${prod.precio.toLocaleString()}</div>
+                    ${prod.stock <= 3 ? `<div class="producto-stock">Quedan ${prod.stock}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // === TABS ===
+        function setupTabs() {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    const tabName = tab.dataset.tab;
+                    document.querySelectorAll('.menu-section, .division-section').forEach(s => {
+                        s.classList.remove('active');
+                    });
+                    document.querySelector(`[data-content="${tabName}"]`).classList.add('active');
+                });
+            });
+        }
+
+        // === CATEGORIAS ===
+        function setupCategorias() {
+            document.querySelectorAll('.categoria').forEach(cat => {
+                cat.addEventListener('click', () => {
+                    document.querySelectorAll('.categoria').forEach(c => c.classList.remove('active'));
+                    cat.classList.add('active');
+                    categoriaActual = cat.dataset.cat;
+                    renderProductos(categoriaActual);
+                });
+            });
+        }
+
+        // === MODIFICADORES ===
+        function abrirModificadores(nombre, precio) {
+            if (!mesaActual) {
+                mostrarNotificacion('Selecciona una mesa primero', true);
+                return;
+            }
+            productoSeleccionado = { nombre, precio };
+            modificadoresActivos = [];
+            alergiasActivas = [];
+            document.getElementById('modal-producto-nombre').textContent = nombre;
+            document.querySelectorAll('.mod-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('modal-modificadores').classList.add('active');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal-modificadores').classList.remove('active');
+            productoSeleccionado = null;
+        }
+
+        // Toggle modificadores
+        document.querySelectorAll('.mod-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.classList.toggle('active');
+                const mod = btn.dataset.mod;
+
+                if (btn.classList.contains('alergia-btn')) {
+                    if (btn.classList.contains('active')) {
+                        alergiasActivas.push(mod.toUpperCase().replace('-', ' '));
+                    } else {
+                        alergiasActivas = alergiasActivas.filter(a => a !== mod.toUpperCase().replace('-', ' '));
+                    }
+                } else {
+                    if (btn.classList.contains('active')) {
+                        modificadoresActivos.push(mod.replace('-', ' ').replace('extra ', '+ ').replace('sin ', 'Sin '));
+                    } else {
+                        modificadoresActivos = modificadoresActivos.filter(m => m !== mod);
+                    }
+                }
+            });
+        });
+
+        function confirmarItem() {
+            if (!mesaActual || !productoSeleccionado) return;
+
+            const nuevoItem = {
+                nombre: productoSeleccionado.nombre,
+                precio: productoSeleccionado.precio,
+                estado: 'pendiente',
+                mods: modificadoresActivos.length > 0 ? [...modificadoresActivos] : null,
+                alergia: alergiasActivas.length > 0 ? alergiasActivas.join(', ') : null
+            };
+
+            mesaActual.pedido.push(nuevoItem);
+            mesaActual.total += productoSeleccionado.precio;
+            if (mesaActual.estado === 'libre') {
+                mesaActual.estado = 'ocupada';
+                mesaActual.comensales = 1;
+            }
+
+            cerrarModal();
+            renderPedido();
+            renderMesas();
+            renderDivision();
+            updateTotal();
+
+            // Cambiar a tab pedido
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector('[data-tab="pedido"]').classList.add('active');
+            document.querySelectorAll('.menu-section, .division-section').forEach(s => s.classList.remove('active'));
+            document.querySelector('[data-content="pedido"]').classList.add('active');
+
+            mostrarNotificacion(`${productoSeleccionado.nombre} agregado`);
+        }
+
+        // === DIVISION DE CUENTA ===
+        function renderDivision() {
+            if (!mesaActual) return;
+
+            const container = document.getElementById('cuentas-container');
+
+            // Por defecto crear cuentas basadas en comensales
+            const cuentas = [];
+            const itemsPerCuenta = Math.ceil(mesaActual.pedido.length / Math.max(mesaActual.comensales, 1));
+
+            for (let i = 0; i < Math.max(mesaActual.comensales, 1); i++) {
+                cuentas.push({
+                    nombre: `Comensal ${i + 1}`,
+                    items: mesaActual.pedido.slice(i * itemsPerCuenta, (i + 1) * itemsPerCuenta)
+                });
+            }
+
+            container.innerHTML = cuentas.map((cuenta, idx) => `
+                <div class="cuenta">
+                    <div class="cuenta-header">
+                        <span class="cuenta-titulo">${cuenta.nombre}</span>
+                        <span class="cuenta-total">$${cuenta.items.reduce((sum, i) => sum + i.precio, 0).toLocaleString()}</span>
+                    </div>
+                    <div class="cuenta-items" data-cuenta="${idx}">
+                        ${cuenta.items.map(item => `
+                            <div class="cuenta-item" draggable="true">
+                                <span>${item.nombre}</span>
+                                <span>$${item.precio.toLocaleString()}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('') + `
+                <div class="add-cuenta-btn" onclick="agregarCuenta()">
+                    + Agregar otra cuenta
+                </div>
+            `;
+        }
+
+        function agregarCuenta() {
+            mostrarNotificacion('Nueva cuenta agregada');
+            // En implementación real, agregaría otra cuenta vacía
+        }
+
+        // === DRAG AND DROP ===
+        function setupDragAndDrop() {
+            // Simplificado para el mockup
+            document.addEventListener('dragstart', (e) => {
+                if (e.target.classList.contains('pedido-item') || e.target.classList.contains('cuenta-item')) {
+                    e.target.classList.add('dragging');
+                }
+            });
+
+            document.addEventListener('dragend', (e) => {
+                e.target.classList.remove('dragging');
+                document.querySelectorAll('.cuenta-items').forEach(c => c.classList.remove('drag-over'));
+            });
+
+            document.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const cuentaItems = e.target.closest('.cuenta-items');
+                if (cuentaItems) {
+                    cuentaItems.classList.add('drag-over');
+                }
+            });
+
+            document.addEventListener('dragleave', (e) => {
+                const cuentaItems = e.target.closest('.cuenta-items');
+                if (cuentaItems) {
+                    cuentaItems.classList.remove('drag-over');
+                }
+            });
+
+            document.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const cuentaItems = e.target.closest('.cuenta-items');
+                if (cuentaItems) {
+                    mostrarNotificacion('Item movido a ' + (cuentaItems.dataset.cuenta ? `Comensal ${parseInt(cuentaItems.dataset.cuenta) + 1}` : 'otra cuenta'));
+                }
+            });
+        }
+
+        // === UPDATE TOTAL ===
+        function updateTotal() {
+            const total = mesaActual ? mesaActual.total : 0;
+            document.getElementById('total-mesa').textContent = `$${total.toLocaleString()}`;
+        }
+
+        // === ACCIONES ===
+        function marcharParcial() {
+            if (!mesaActual) {
+                mostrarNotificacion('Selecciona una mesa', true);
+                return;
+            }
+            const entradas = mesaActual.pedido.filter(p =>
+                p.nombre.includes('Empanada') ||
+                p.nombre.includes('Picada') ||
+                p.nombre.includes('Provoleta') ||
+                p.nombre.includes('Bruschetta')
+            );
+
+            if (entradas.length === 0) {
+                mostrarNotificacion('No hay entradas para marchar', true);
+                return;
+            }
+
+            entradas.forEach(e => e.estado = 'preparando');
+            renderPedido();
+            mostrarNotificacion(`🔥 Marcharon ${entradas.length} entradas a cocina`);
+        }
+
+        function marcharTodo() {
+            if (!mesaActual) {
+                mostrarNotificacion('Selecciona una mesa', true);
+                return;
+            }
+
+            const pendientes = mesaActual.pedido.filter(p => p.estado === 'pendiente');
+            if (pendientes.length === 0) {
+                mostrarNotificacion('No hay items pendientes', true);
+                return;
+            }
+
+            pendientes.forEach(p => p.estado = 'preparando');
+            renderPedido();
+            mostrarNotificacion(`🚀 Marcharon ${pendientes.length} items a cocina`);
+        }
+
+        function cobrar() {
+            if (!mesaActual || mesaActual.total === 0) {
+                mostrarNotificacion('No hay nada que cobrar', true);
+                return;
+            }
+            mostrarNotificacion(`💰 Mesa ${mesaActual.id} lista para cobrar - $${mesaActual.total.toLocaleString()}`);
+            mesaActual.estado = 'por-cobrar';
+            renderMesas();
+        }
+
+        // === NOTIFICACIONES ===
+        function mostrarNotificacion(mensaje, esError = false) {
+            const notif = document.getElementById('notificacion');
+            notif.textContent = mensaje;
+            notif.classList.toggle('error', esError);
+            notif.classList.add('active');
+            setTimeout(() => notif.classList.remove('active'), 3000);
+        }
+
+        // === INIT ===
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caja - GastroFlow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0f0f1a;
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 350px 1fr 380px;
+            height: 100vh;
+        }
+
+        /* === SIDEBAR MESAS === */
+        .sidebar {
+            background: #1a1a2e;
+            border-right: 1px solid #2a2a4a;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-subtitle {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .mesas-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .mesa-item {
+            background: #252540;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .mesa-item:hover {
+            border-color: #4a4a7a;
+        }
+
+        .mesa-item.selected {
+            border-color: #00d9a5;
+            background: #1a3a3a;
+        }
+
+        .mesa-item.por-cobrar {
+            border-left: 4px solid #e94560;
+        }
+
+        .mesa-item.parcial {
+            border-left: 4px solid #ffc107;
+        }
+
+        .mesa-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .mesa-numero {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .mesa-total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #00d9a5;
+        }
+
+        .mesa-item-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .mesa-pagado {
+            color: #4caf50;
+        }
+
+        /* === MAIN AREA === */
+        .main-area {
+            display: flex;
+            flex-direction: column;
+            background: #12121f;
+        }
+
+        .header {
+            background: #1a1a2e;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00d9a5;
+        }
+
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .cajero-name {
+            background: #252540;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .clock {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* === HOTKEYS BAR === */
+        .hotkeys-bar {
+            background: #1a1a2e;
+            padding: 15px 25px;
+            border-bottom: 1px solid #2a2a4a;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .hotkey {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #252540;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .hotkey:hover {
+            background: #3a3a5a;
+        }
+
+        .hotkey:active {
+            transform: scale(0.95);
+        }
+
+        .hotkey-key {
+            background: #0f0f1a;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: bold;
+            color: #00d9a5;
+        }
+
+        /* === CUENTA DISPLAY === */
+        .cuenta-display {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .cuenta-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .cuenta-mesa {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .cuenta-estado {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .estado-abierta { background: #ffc107; color: #000; }
+        .estado-por-cobrar { background: #e94560; color: #fff; }
+        .estado-parcial { background: #2196f3; color: #fff; }
+
+        .cuenta-items {
+            background: #1a1a2e;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .cuenta-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .cuenta-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-cantidad {
+            color: #888;
+            margin-right: 10px;
+        }
+
+        .item-precio {
+            font-weight: bold;
+        }
+
+        .item-pagado {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        .cuenta-totales {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 16px;
+        }
+
+        .total-row.subtotal {
+            color: #888;
+            border-bottom: 1px dashed #2a2a4a;
+        }
+
+        .total-row.pagado {
+            color: #4caf50;
+        }
+
+        .total-row.pendiente {
+            font-size: 24px;
+            font-weight: bold;
+            padding-top: 15px;
+        }
+
+        .total-row.pendiente .amount {
+            color: #e94560;
+        }
+
+        /* === PANEL COBRO === */
+        .panel-cobro {
+            background: #1a1a2e;
+            border-left: 1px solid #2a2a4a;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            padding: 20px;
+            border-bottom: 1px solid #2a2a4a;
+            text-align: center;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .panel-amount {
+            font-size: 36px;
+            font-weight: bold;
+            color: #00d9a5;
+        }
+
+        .metodos-pago {
+            padding: 20px;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .metodo-titulo {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        .metodos-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .metodo-btn {
+            background: #252540;
+            border: 2px solid transparent;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .metodo-btn:hover {
+            border-color: #4a4a7a;
+        }
+
+        .metodo-btn.selected {
+            border-color: #00d9a5;
+            background: #1a3a3a;
+        }
+
+        .metodo-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .metodo-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .metodo-hotkey {
+            font-size: 10px;
+            color: #888;
+            margin-top: 3px;
+        }
+
+        /* === FACTURACION === */
+        .facturacion {
+            padding: 20px;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .factura-toggle {
+            display: flex;
+            background: #252540;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .factura-option {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .factura-option.active {
+            background: #00d9a5;
+            color: #000;
+        }
+
+        .cuit-input {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .cuit-input.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: #252540;
+            border: 1px solid #3a3a5a;
+            padding: 12px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #00d9a5;
+        }
+
+        .afip-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #4caf50;
+            margin-top: 10px;
+        }
+
+        /* === PROPINA === */
+        .propina-section {
+            padding: 20px;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .propina-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .propina-titulo {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .propina-toggle {
+            display: flex;
+            gap: 5px;
+        }
+
+        .propina-type {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            cursor: pointer;
+            background: #252540;
+        }
+
+        .propina-type.active {
+            background: #00d9a5;
+            color: #000;
+        }
+
+        .propina-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .propina-input input {
+            flex: 1;
+            background: #252540;
+            border: 1px solid #3a3a5a;
+            padding: 12px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            text-align: right;
+        }
+
+        /* === ACTIONS === */
+        .panel-actions {
+            padding: 20px;
+            margin-top: auto;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .btn-cobrar {
+            background: linear-gradient(135deg, #00d9a5, #00b388);
+            color: #000;
+        }
+
+        .btn-parcial {
+            background: #252540;
+            color: #fff;
+        }
+
+        .btn-anular {
+            background: transparent;
+            color: #e94560;
+            font-size: 14px;
+        }
+
+        .btn-hotkey {
+            float: right;
+            background: rgba(0,0,0,0.3);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        /* === NOTIFICACION === */
+        .notificacion {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #00d9a5;
+            color: #000;
+            padding: 20px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            transform: translateX(150%);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+
+        .notificacion.active {
+            transform: translateX(0);
+        }
+
+        .notificacion.error {
+            background: #e94560;
+            color: #fff;
+        }
+
+        /* === MODAL TICKET === */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-ticket {
+            background: #fff;
+            color: #000;
+            width: 320px;
+            padding: 30px;
+            border-radius: 15px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .ticket-header {
+            text-align: center;
+            border-bottom: 2px dashed #ccc;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .ticket-restaurant {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .ticket-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .ticket-items {
+            margin-bottom: 15px;
+        }
+
+        .ticket-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 5px 0;
+        }
+
+        .ticket-total {
+            border-top: 2px dashed #ccc;
+            padding-top: 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+        }
+
+        .ticket-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .ticket-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .ticket-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .ticket-btn.primary {
+            background: #00d9a5;
+            color: #000;
+        }
+
+        .ticket-btn.secondary {
+            background: #eee;
+        }
+
+        /* === CIERRE DE CAJA === */
+        .cierre-indicator {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #252540;
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .cierre-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .cierre-stat {
+            text-align: center;
+        }
+
+        .cierre-stat-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .cierre-stat-label {
+            font-size: 11px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SIDEBAR: MESAS POR COBRAR -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">Mesas Activas</div>
+                <div class="sidebar-subtitle">5 mesas con saldo pendiente</div>
+            </div>
+            <div class="mesas-list">
+                <div class="mesa-item por-cobrar selected" onclick="selectMesa(4)">
+                    <div class="mesa-item-header">
+                        <span class="mesa-numero">Mesa 4</span>
+                        <span class="mesa-total">$13.200</span>
+                    </div>
+                    <div class="mesa-item-info">
+                        <span>2 comensales • 45 min</span>
+                        <span style="color: #e94560;">Pidió cuenta</span>
+                    </div>
+                </div>
+
+                <div class="mesa-item parcial" onclick="selectMesa(2)">
+                    <div class="mesa-item-header">
+                        <span class="mesa-numero">Mesa 2</span>
+                        <span class="mesa-total">$18.500</span>
+                    </div>
+                    <div class="mesa-item-info">
+                        <span>4 comensales • 1:20h</span>
+                        <span class="mesa-pagado">$8.500 pagado</span>
+                    </div>
+                </div>
+
+                <div class="mesa-item" onclick="selectMesa(5)">
+                    <div class="mesa-item-header">
+                        <span class="mesa-numero">Mesa 5</span>
+                        <span class="mesa-total">$52.800</span>
+                    </div>
+                    <div class="mesa-item-info">
+                        <span>6 comensales • 2:05h</span>
+                        <span>Comiendo</span>
+                    </div>
+                </div>
+
+                <div class="mesa-item" onclick="selectMesa(7)">
+                    <div class="mesa-item-header">
+                        <span class="mesa-numero">Mesa 7</span>
+                        <span class="mesa-total">$15.400</span>
+                    </div>
+                    <div class="mesa-item-info">
+                        <span>3 comensales • 32 min</span>
+                        <span>Comiendo</span>
+                    </div>
+                </div>
+
+                <div class="mesa-item por-cobrar" onclick="selectMesa(12)">
+                    <div class="mesa-item-header">
+                        <span class="mesa-numero">Mesa 12</span>
+                        <span class="mesa-total">$24.600</span>
+                    </div>
+                    <div class="mesa-item-info">
+                        <span>4 comensales • 1:45h</span>
+                        <span style="color: #e94560;">Pidió cuenta</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN: CUENTA ACTUAL -->
+        <div class="main-area">
+            <div class="header">
+                <div class="logo">💰 Caja</div>
+                <div class="header-info">
+                    <span class="cajero-name">👤 Laura S.</span>
+                    <span class="clock" id="clock">21:52</span>
+                </div>
+            </div>
+
+            <div class="hotkeys-bar">
+                <div class="hotkey" onclick="cobrarEfectivo()">
+                    <span class="hotkey-key">F1</span>
+                    <span>Efectivo</span>
+                </div>
+                <div class="hotkey" onclick="cobrarDebito()">
+                    <span class="hotkey-key">F2</span>
+                    <span>Débito</span>
+                </div>
+                <div class="hotkey" onclick="cobrarCredito()">
+                    <span class="hotkey-key">F3</span>
+                    <span>Crédito</span>
+                </div>
+                <div class="hotkey">
+                    <span class="hotkey-key">F4</span>
+                    <span>QR</span>
+                </div>
+                <div class="hotkey">
+                    <span class="hotkey-key">F7</span>
+                    <span>Dividir</span>
+                </div>
+                <div class="hotkey">
+                    <span class="hotkey-key">F8</span>
+                    <span>Factura A</span>
+                </div>
+                <div class="hotkey">
+                    <span class="hotkey-key">Ctrl+Z</span>
+                    <span>Anular último</span>
+                </div>
+            </div>
+
+            <div class="cuenta-display">
+                <div class="cuenta-header">
+                    <span class="cuenta-mesa">Mesa 4</span>
+                    <span class="cuenta-estado estado-por-cobrar">Pidió cuenta</span>
+                </div>
+
+                <div class="cuenta-items">
+                    <div class="cuenta-item">
+                        <span><span class="item-cantidad">1x</span> Pizza Muzzarella</span>
+                        <span class="item-precio">$8.500</span>
+                    </div>
+                    <div class="cuenta-item">
+                        <span><span class="item-cantidad">2x</span> Agua con gas</span>
+                        <span class="item-precio">$3.000</span>
+                    </div>
+                    <div class="cuenta-item">
+                        <span><span class="item-cantidad">1x</span> Flan con dulce</span>
+                        <span class="item-precio">$3.200</span>
+                    </div>
+                </div>
+
+                <div class="cuenta-totales">
+                    <div class="total-row subtotal">
+                        <span>Subtotal</span>
+                        <span>$14.700</span>
+                    </div>
+                    <div class="total-row subtotal">
+                        <span>Descuento 10%</span>
+                        <span>-$1.500</span>
+                    </div>
+                    <div class="total-row pagado">
+                        <span>Pagado (QR Cliente)</span>
+                        <span>$0</span>
+                    </div>
+                    <div class="total-row pendiente">
+                        <span>A Cobrar</span>
+                        <span class="amount">$13.200</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL COBRO -->
+        <div class="panel-cobro">
+            <div class="panel-header">
+                <div class="panel-title">Total a Cobrar</div>
+                <div class="panel-amount">$13.200</div>
+            </div>
+
+            <div class="metodos-pago">
+                <div class="metodo-titulo">Método de Pago</div>
+                <div class="metodos-grid">
+                    <div class="metodo-btn" onclick="selectMetodo(this, 'efectivo')">
+                        <div class="metodo-icon">💵</div>
+                        <div class="metodo-name">Efectivo</div>
+                        <div class="metodo-hotkey">F1</div>
+                    </div>
+                    <div class="metodo-btn selected" onclick="selectMetodo(this, 'debito')">
+                        <div class="metodo-icon">💳</div>
+                        <div class="metodo-name">Débito</div>
+                        <div class="metodo-hotkey">F2</div>
+                    </div>
+                    <div class="metodo-btn" onclick="selectMetodo(this, 'credito')">
+                        <div class="metodo-icon">💳</div>
+                        <div class="metodo-name">Crédito</div>
+                        <div class="metodo-hotkey">F3</div>
+                    </div>
+                    <div class="metodo-btn" onclick="selectMetodo(this, 'qr')">
+                        <div class="metodo-icon">📱</div>
+                        <div class="metodo-name">QR / MP</div>
+                        <div class="metodo-hotkey">F4</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="facturacion">
+                <div class="factura-toggle">
+                    <div class="factura-option active" onclick="toggleFactura('cf')">
+                        Cons. Final
+                    </div>
+                    <div class="factura-option" onclick="toggleFactura('a')">
+                        Factura A
+                    </div>
+                </div>
+
+                <div class="cuit-input" id="cuit-input">
+                    <div class="input-group">
+                        <label>CUIT</label>
+                        <input type="text" placeholder="XX-XXXXXXXX-X" id="cuit-field" oninput="buscarCuit()">
+                    </div>
+                    <div class="input-group">
+                        <label>Razón Social</label>
+                        <input type="text" id="razon-social" placeholder="Autocompletado de AFIP">
+                    </div>
+                    <div class="afip-status" id="afip-status" style="display: none;">
+                        ✓ Datos verificados con AFIP
+                    </div>
+                </div>
+            </div>
+
+            <div class="propina-section">
+                <div class="propina-header">
+                    <span class="propina-titulo">Propina</span>
+                    <div class="propina-toggle">
+                        <span class="propina-type active" onclick="togglePropinaType('digital')">Digital</span>
+                        <span class="propina-type" onclick="togglePropinaType('cash')">Efectivo</span>
+                    </div>
+                </div>
+                <div class="propina-input">
+                    <input type="text" value="$0" id="propina-input">
+                </div>
+            </div>
+
+            <div class="panel-actions">
+                <button class="btn btn-cobrar" onclick="procesarCobro()">
+                    ✓ COBRAR $13.200
+                    <span class="btn-hotkey">Enter</span>
+                </button>
+                <button class="btn btn-parcial">
+                    Cobro Parcial
+                    <span class="btn-hotkey">F7</span>
+                </button>
+                <button class="btn btn-anular">
+                    Anular Operación
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TICKET -->
+    <div class="modal-overlay" id="modal-ticket">
+        <div class="modal-ticket">
+            <div class="ticket-header">
+                <div class="ticket-restaurant">La Parrilla de Juan</div>
+                <div class="ticket-info">
+                    Av. Corrientes 1234 - CABA<br>
+                    Tel: 11-4567-8900<br>
+                    CUIT: 30-12345678-9
+                </div>
+            </div>
+
+            <div class="ticket-items">
+                <div class="ticket-item">
+                    <span>1x Pizza Muzzarella</span>
+                    <span>$8.500</span>
+                </div>
+                <div class="ticket-item">
+                    <span>2x Agua con gas</span>
+                    <span>$3.000</span>
+                </div>
+                <div class="ticket-item">
+                    <span>1x Flan con dulce</span>
+                    <span>$3.200</span>
+                </div>
+                <div class="ticket-item" style="color: #e94560;">
+                    <span>Descuento 10%</span>
+                    <span>-$1.500</span>
+                </div>
+            </div>
+
+            <div class="ticket-total">
+                <span>TOTAL</span>
+                <span>$13.200</span>
+            </div>
+
+            <div class="ticket-footer">
+                21/12/2024 21:52<br>
+                Cajero: Laura S.<br>
+                Mesa 4 - Ticket #4521<br><br>
+                ¡Gracias por su visita!
+            </div>
+
+            <div class="ticket-actions">
+                <button class="ticket-btn secondary" onclick="cerrarTicket()">Cerrar</button>
+                <button class="ticket-btn primary" onclick="imprimirTicket()">🖨️ Imprimir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACION -->
+    <div class="notificacion" id="notificacion"></div>
+
+    <!-- CIERRE INDICATOR -->
+    <div class="cierre-indicator">
+        <div class="cierre-stats">
+            <div class="cierre-stat">
+                <div class="cierre-stat-value">$485.600</div>
+                <div class="cierre-stat-label">Vendido hoy</div>
+            </div>
+            <div class="cierre-stat">
+                <div class="cierre-stat-value">47</div>
+                <div class="cierre-stat-label">Operaciones</div>
+            </div>
+            <div class="cierre-stat">
+                <div class="cierre-stat-value">$38.200</div>
+                <div class="cierre-stat-label">Propinas</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let metodoSeleccionado = 'debito';
+        let tipoFactura = 'cf';
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent =
+                now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        function selectMesa(numero) {
+            document.querySelectorAll('.mesa-item').forEach(m => m.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            mostrarNotificacion(`Mesa ${numero} seleccionada`);
+        }
+
+        function selectMetodo(el, metodo) {
+            document.querySelectorAll('.metodo-btn').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+            metodoSeleccionado = metodo;
+        }
+
+        function toggleFactura(tipo) {
+            tipoFactura = tipo;
+            document.querySelectorAll('.factura-option').forEach(o => o.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const cuitInput = document.getElementById('cuit-input');
+            cuitInput.classList.toggle('active', tipo === 'a');
+        }
+
+        function buscarCuit() {
+            const cuit = document.getElementById('cuit-field').value;
+            if (cuit.length >= 11) {
+                // Simular búsqueda AFIP
+                setTimeout(() => {
+                    document.getElementById('razon-social').value = 'EMPRESA EJEMPLO S.A.';
+                    document.getElementById('afip-status').style.display = 'flex';
+                }, 500);
+            }
+        }
+
+        function togglePropinaType(tipo) {
+            document.querySelectorAll('.propina-type').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        function procesarCobro() {
+            mostrarNotificacion('✓ Cobro procesado correctamente');
+            setTimeout(() => {
+                document.getElementById('modal-ticket').classList.add('active');
+            }, 500);
+        }
+
+        function cerrarTicket() {
+            document.getElementById('modal-ticket').classList.remove('active');
+        }
+
+        function imprimirTicket() {
+            mostrarNotificacion('🖨️ Imprimiendo ticket...');
+            setTimeout(() => {
+                document.getElementById('modal-ticket').classList.remove('active');
+            }, 1000);
+        }
+
+        function cobrarEfectivo() {
+            selectMetodo(document.querySelector('.metodo-btn'), 'efectivo');
+        }
+
+        function cobrarDebito() {
+            selectMetodo(document.querySelectorAll('.metodo-btn')[1], 'debito');
+        }
+
+        function cobrarCredito() {
+            selectMetodo(document.querySelectorAll('.metodo-btn')[2], 'credito');
+        }
+
+        function mostrarNotificacion(mensaje, esError = false) {
+            const notif = document.getElementById('notificacion');
+            notif.textContent = mensaje;
+            notif.classList.toggle('error', esError);
+            notif.classList.add('active');
+            setTimeout(() => notif.classList.remove('active'), 3000);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'F1') { e.preventDefault(); cobrarEfectivo(); }
+            if (e.key === 'F2') { e.preventDefault(); cobrarDebito(); }
+            if (e.key === 'F3') { e.preventDefault(); cobrarCredito(); }
+            if (e.key === 'Enter') { e.preventDefault(); procesarCobro(); }
+        });
+    </script>
+</body>
+</html>

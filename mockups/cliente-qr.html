@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tu Cuenta - Mesa 5</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            max-width: 430px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* === HEADER === */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 20px;
+            padding-top: 50px;
+            border-radius: 0 0 30px 30px;
+            position: relative;
+        }
+
+        .restaurant-name {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .mesa-titulo {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .mesa-info {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+        }
+
+        .mesa-info span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .refresh-btn {
+            position: absolute;
+            top: 50px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* === STATUS BAR === */
+        .status-bar {
+            background: white;
+            margin: -20px 15px 15px 15px;
+            padding: 15px 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-text {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .status-text strong {
+            color: #1a1a2e;
+        }
+
+        .llamar-mozo-btn {
+            background: linear-gradient(135deg, #e94560, #c73e54);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+
+        .llamar-mozo-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* === TABS === */
+        .tabs {
+            display: flex;
+            background: white;
+            margin: 0 15px;
+            border-radius: 12px;
+            padding: 5px;
+            gap: 5px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        /* === CONTENT === */
+        .content {
+            padding: 15px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1a1a2e;
+        }
+
+        /* === PEDIDO ITEMS === */
+        .pedido-card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .item-estado-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .estado-pendiente { background: #fff3e0; }
+        .estado-preparando { background: #e3f2fd; }
+        .estado-listo { background: #e8f5e9; }
+        .estado-entregado { background: #f5f5f5; }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-nombre {
+            font-weight: 600;
+            font-size: 16px;
+            color: #1a1a2e;
+            margin-bottom: 4px;
+        }
+
+        .item-estado-text {
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .estado-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .dot-pendiente { background: #ff9800; }
+        .dot-preparando { background: #2196f3; animation: pulse 1s infinite; }
+        .dot-listo { background: #4caf50; }
+        .dot-entregado { background: #9e9e9e; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .item-precio {
+            font-weight: bold;
+            font-size: 16px;
+            color: #1a1a2e;
+        }
+
+        .item-mods {
+            font-size: 12px;
+            color: #ff9800;
+            margin-top: 2px;
+        }
+
+        /* === TOTAL SECTION === */
+        .total-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 15px;
+            color: #666;
+        }
+
+        .total-row.final {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1a1a2e;
+            padding-top: 12px;
+            border-top: 2px dashed #eee;
+            margin-bottom: 0;
+        }
+
+        /* === PAGO VIEW === */
+        .pago-section {
+            display: none;
+        }
+
+        .pago-section.active {
+            display: block;
+        }
+
+        .pago-option {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .pago-option:active {
+            transform: scale(0.98);
+        }
+
+        .pago-option.selected {
+            border-color: #e94560;
+            background: #fff5f7;
+        }
+
+        .pago-option-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .pago-option-title {
+            font-weight: bold;
+            font-size: 16px;
+            color: #1a1a2e;
+        }
+
+        .pago-option-amount {
+            font-weight: bold;
+            font-size: 18px;
+            color: #e94560;
+        }
+
+        .pago-option-desc {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .radio-circle {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .pago-option.selected .radio-circle {
+            border-color: #e94560;
+            background: #e94560;
+        }
+
+        .pago-option.selected .radio-circle::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+        }
+
+        /* === PROPINA === */
+        .propina-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .propina-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .propina-options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .propina-btn {
+            flex: 1;
+            padding: 15px 10px;
+            border: 2px solid #eee;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .propina-btn.selected {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .propina-percent {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1a1a2e;
+        }
+
+        .propina-amount {
+            font-size: 12px;
+            color: #888;
+            margin-top: 3px;
+        }
+
+        /* === PAY BUTTON === */
+        .pay-button-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 430px;
+            margin: 0 auto;
+            padding: 15px;
+            background: linear-gradient(transparent, #f5f5f5 30%);
+        }
+
+        .pay-button {
+            width: 100%;
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+            transition: all 0.2s;
+        }
+
+        .pay-button:active {
+            transform: scale(0.98);
+        }
+
+        .pay-button:disabled {
+            background: #ccc;
+            box-shadow: none;
+        }
+
+        /* === METODOS PAGO === */
+        .metodos-pago {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .metodo-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #eee;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .metodo-btn.selected {
+            border-color: #1a1a2e;
+            background: #f0f0f5;
+        }
+
+        .metodo-icon {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .metodo-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* === MODAL === */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+        }
+
+        .modal-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #1a1a2e;
+        }
+
+        .modal-text {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .modal-btn.primary {
+            background: #1a1a2e;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .modal-btn.secondary {
+            background: #f5f5f5;
+            color: #1a1a2e;
+        }
+
+        /* === LOADING === */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #eee;
+            border-top-color: #4caf50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 18px;
+            color: #1a1a2e;
+        }
+
+        /* === SUCCESS === */
+        .success-view {
+            display: none;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .success-view.active {
+            display: flex;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .success-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .success-amount {
+            font-size: 40px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .success-text {
+            opacity: 0.9;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .success-btn {
+            background: white;
+            color: #4caf50;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Padding bottom for fixed button */
+        .content {
+            padding-bottom: 100px;
+        }
+    </style>
+</head>
+<body>
+    <!-- MAIN VIEW -->
+    <div class="main-view" id="main-view">
+        <div class="header">
+            <div class="restaurant-name">La Parrilla de Juan</div>
+            <div class="mesa-titulo">Mesa 5</div>
+            <div class="mesa-info">
+                <span>👥 6 comensales</span>
+                <span>🕐 21:45</span>
+            </div>
+            <button class="refresh-btn" onclick="refresh()">🔄</button>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-text">
+                <strong>2 platos</strong> preparándose
+            </div>
+            <button class="llamar-mozo-btn" onclick="llamarMozo()">
+                🙋 Llamar Mozo
+            </button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="cuenta" onclick="cambiarTab('cuenta')">
+                Mi Cuenta
+            </button>
+            <button class="tab" data-tab="pagar" onclick="cambiarTab('pagar')">
+                Pagar
+            </button>
+        </div>
+
+        <div class="content">
+            <!-- TAB: CUENTA -->
+            <div class="cuenta-section pago-section active" id="tab-cuenta">
+                <div class="section-title">Tu pedido</div>
+
+                <div class="pedido-card">
+                    <div class="item-estado-icon estado-entregado">🥟</div>
+                    <div class="item-info">
+                        <div class="item-nombre">Empanadas x6</div>
+                        <div class="item-estado-text">
+                            <span class="estado-dot dot-entregado"></span>
+                            Entregado
+                        </div>
+                    </div>
+                    <div class="item-precio">$4.500</div>
+                </div>
+
+                <div class="pedido-card">
+                    <div class="item-estado-icon estado-preparando">🍔</div>
+                    <div class="item-info">
+                        <div class="item-nombre">Hamburguesa Clásica</div>
+                        <div class="item-mods">Sin cebolla</div>
+                        <div class="item-estado-text">
+                            <span class="estado-dot dot-preparando"></span>
+                            Preparando...
+                        </div>
+                    </div>
+                    <div class="item-precio">$7.800</div>
+                </div>
+
+                <div class="pedido-card">
+                    <div class="item-estado-icon estado-preparando">🥩</div>
+                    <div class="item-info">
+                        <div class="item-nombre">Milanesa Napolitana</div>
+                        <div class="item-estado-text">
+                            <span class="estado-dot dot-preparando"></span>
+                            Preparando...
+                        </div>
+                    </div>
+                    <div class="item-precio">$9.200</div>
+                </div>
+
+                <div class="pedido-card">
+                    <div class="item-estado-icon estado-entregado">🍺</div>
+                    <div class="item-info">
+                        <div class="item-nombre">Cerveza Artesanal</div>
+                        <div class="item-estado-text">
+                            <span class="estado-dot dot-entregado"></span>
+                            Entregado
+                        </div>
+                    </div>
+                    <div class="item-precio">$3.500</div>
+                </div>
+
+                <div class="pedido-card">
+                    <div class="item-estado-icon estado-entregado">🥤</div>
+                    <div class="item-info">
+                        <div class="item-nombre">Coca-Cola</div>
+                        <div class="item-estado-text">
+                            <span class="estado-dot dot-entregado"></span>
+                            Entregado
+                        </div>
+                    </div>
+                    <div class="item-precio">$2.000</div>
+                </div>
+
+                <div class="total-section">
+                    <div class="total-row">
+                        <span>Subtotal</span>
+                        <span>$27.000</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Servicio de mesa</span>
+                        <span>$0</span>
+                    </div>
+                    <div class="total-row final">
+                        <span>Total Mesa</span>
+                        <span>$27.000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: PAGAR -->
+            <div class="pago-section" id="tab-pagar">
+                <div class="section-title">¿Cuánto querés pagar?</div>
+
+                <div class="pago-option selected" onclick="selectPago('mi-parte')">
+                    <div class="pago-option-header">
+                        <div>
+                            <div class="pago-option-title">Solo mi parte</div>
+                            <div class="pago-option-desc">Dividido en 6 comensales</div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <span class="pago-option-amount">$4.500</span>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pago-option" onclick="selectPago('custom')">
+                    <div class="pago-option-header">
+                        <div>
+                            <div class="pago-option-title">Monto personalizado</div>
+                            <div class="pago-option-desc">Elegí cuánto pagar</div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <span class="pago-option-amount">$___</span>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pago-option" onclick="selectPago('total')">
+                    <div class="pago-option-header">
+                        <div>
+                            <div class="pago-option-title">Pagar todo</div>
+                            <div class="pago-option-desc">Cuenta completa de la mesa</div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <span class="pago-option-amount">$27.000</span>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="propina-section">
+                    <div class="propina-title">💝 Propina para el mozo</div>
+                    <div class="propina-options">
+                        <div class="propina-btn" onclick="selectPropina(0, this)">
+                            <div class="propina-percent">0%</div>
+                            <div class="propina-amount">$0</div>
+                        </div>
+                        <div class="propina-btn selected" onclick="selectPropina(10, this)">
+                            <div class="propina-percent">10%</div>
+                            <div class="propina-amount">$450</div>
+                        </div>
+                        <div class="propina-btn" onclick="selectPropina(15, this)">
+                            <div class="propina-percent">15%</div>
+                            <div class="propina-amount">$675</div>
+                        </div>
+                        <div class="propina-btn" onclick="selectPropina(20, this)">
+                            <div class="propina-percent">20%</div>
+                            <div class="propina-amount">$900</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">Método de pago</div>
+                <div class="metodos-pago">
+                    <div class="metodo-btn selected" onclick="selectMetodo(this)">
+                        <div class="metodo-icon">💳</div>
+                        <div class="metodo-name">Tarjeta</div>
+                    </div>
+                    <div class="metodo-btn" onclick="selectMetodo(this)">
+                        <div class="metodo-icon">📱</div>
+                        <div class="metodo-name">Mercado Pago</div>
+                    </div>
+                    <div class="metodo-btn" onclick="selectMetodo(this)">
+                        <div class="metodo-icon">🏦</div>
+                        <div class="metodo-name">Transferencia</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pay-button-container">
+            <button class="pay-button" onclick="procesarPago()">
+                💳 Pagar $4.950
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: LLAMAR MOZO -->
+    <div class="modal-overlay" id="modal-mozo">
+        <div class="modal">
+            <div class="modal-icon">🙋</div>
+            <div class="modal-title">¡Mozo en camino!</div>
+            <div class="modal-text">
+                Carlos ya recibió tu llamado y se acercará a tu mesa en breve.
+            </div>
+            <button class="modal-btn primary" onclick="cerrarModal('modal-mozo')">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-overlay" id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text">Procesando pago...</div>
+    </div>
+
+    <!-- SUCCESS VIEW -->
+    <div class="success-view" id="success-view">
+        <div class="success-icon">✅</div>
+        <div class="success-title">¡Pago exitoso!</div>
+        <div class="success-amount">$4.950</div>
+        <div class="success-text">
+            Tu pago fue procesado correctamente.<br>
+            El mozo recibirá la notificación.<br><br>
+            Propina: $450<br>
+            Método: Tarjeta ****4532
+        </div>
+        <button class="success-btn" onclick="volverInicio()">
+            Volver al inicio
+        </button>
+    </div>
+
+    <script>
+        let pagoSeleccionado = 'mi-parte';
+        let propinaSeleccionada = 10;
+        let montoBase = 4500;
+
+        function cambiarTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+            document.querySelectorAll('.pago-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+        }
+
+        function selectPago(tipo) {
+            pagoSeleccionado = tipo;
+            document.querySelectorAll('.pago-option').forEach(o => o.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+
+            if (tipo === 'mi-parte') montoBase = 4500;
+            else if (tipo === 'total') montoBase = 27000;
+            else montoBase = 4500; // custom - default
+
+            updateTotal();
+        }
+
+        function selectPropina(percent, el) {
+            propinaSeleccionada = percent;
+            document.querySelectorAll('.propina-btn').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+            updateTotal();
+        }
+
+        function selectMetodo(el) {
+            document.querySelectorAll('.metodo-btn').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function updateTotal() {
+            const propina = montoBase * (propinaSeleccionada / 100);
+            const total = montoBase + propina;
+            document.querySelector('.pay-button').textContent =
+                `💳 Pagar $${total.toLocaleString('es-AR')}`;
+        }
+
+        function llamarMozo() {
+            document.getElementById('modal-mozo').classList.add('active');
+        }
+
+        function cerrarModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function refresh() {
+            // Simular refresh
+            location.reload();
+        }
+
+        function procesarPago() {
+            const loading = document.getElementById('loading');
+            loading.classList.add('active');
+
+            setTimeout(() => {
+                loading.classList.remove('active');
+                document.getElementById('main-view').style.display = 'none';
+                document.getElementById('success-view').classList.add('active');
+            }, 2500);
+        }
+
+        function volverInicio() {
+            document.getElementById('success-view').classList.remove('active');
+            document.getElementById('main-view').style.display = 'block';
+            cambiarTab('cuenta');
+        }
+    </script>
+</body>
+</html>

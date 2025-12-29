@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guión de Validación - GastroFlow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 18px;
+        }
+
+        .print-btn {
+            display: block;
+            margin: 0 auto 30px;
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        @media print {
+            .print-btn { display: none; }
+            .container { padding: 20px; }
+            .section { break-inside: avoid; }
+        }
+
+        .toc {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .toc h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #1a1a2e;
+        }
+
+        .toc ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .toc a {
+            color: #e94560;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section-icon {
+            font-size: 40px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: #1a1a2e;
+        }
+
+        .section-subtitle {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .time-badge {
+            margin-left: auto;
+            background: #e94560;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .intro-box {
+            background: #f8f9fa;
+            border-left: 4px solid #e94560;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .intro-box h4 {
+            color: #e94560;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .intro-box p {
+            color: #555;
+            font-size: 15px;
+        }
+
+        .question-group {
+            margin-bottom: 30px;
+        }
+
+        .question-group h3 {
+            color: #1a1a2e;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question-group h3 span {
+            background: #1a1a2e;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 3px solid #00d9a5;
+        }
+
+        .question.principal {
+            border-left-color: #e94560;
+            background: #fff5f7;
+        }
+
+        .question.probe {
+            border-left-color: #ffc107;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+
+        .question strong {
+            color: #1a1a2e;
+        }
+
+        .question em {
+            color: #888;
+            font-size: 13px;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .tip-box {
+            background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+            border: 1px solid #81c784;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .tip-box h4 {
+            color: #2e7d32;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .tip-box p {
+            color: #555;
+            font-size: 13px;
+        }
+
+        .warning-box {
+            background: #fff3e0;
+            border: 1px solid #ffb74d;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .warning-box h4 {
+            color: #e65100;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .demo-steps {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .demo-steps h4 {
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+
+        .demo-steps ol {
+            padding-left: 20px;
+        }
+
+        .demo-steps li {
+            margin-bottom: 10px;
+            color: #444;
+        }
+
+        .script-box {
+            background: #1a1a2e;
+            color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: Georgia, serif;
+            font-style: italic;
+            line-height: 1.8;
+        }
+
+        .script-box::before {
+            content: '"';
+            font-size: 40px;
+            color: #e94560;
+            line-height: 0;
+            vertical-align: -15px;
+            margin-right: 5px;
+        }
+
+        .checklist {
+            background: #fafafa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .checklist h4 {
+            margin-bottom: 15px;
+            color: #1a1a2e;
+        }
+
+        .checklist label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+
+        .checklist label:last-child {
+            border-bottom: none;
+        }
+
+        .checklist input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+
+        .notes-area {
+            width: 100%;
+            min-height: 100px;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            font-family: inherit;
+            resize: vertical;
+            margin-top: 15px;
+        }
+
+        .red-flag {
+            color: #e94560;
+            font-weight: bold;
+        }
+
+        .green-flag {
+            color: #4caf50;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Guión de Validación</h1>
+        <p class="subtitle">GastroFlow - Entrevistas con Restaurantes</p>
+
+        <button class="print-btn" onclick="window.print()">Imprimir Guión</button>
+
+        <div class="toc">
+            <h2>Contenido</h2>
+            <ul>
+                <li><a href="#antes">Antes de la Visita</a></li>
+                <li><a href="#apertura">Apertura (5 min)</a></li>
+                <li><a href="#dolor">Descubrimiento del Dolor (10 min)</a></li>
+                <li><a href="#demo">Demo del Mockup (15 min)</a></li>
+                <li><a href="#precio">Validación de Precio (5 min)</a></li>
+                <li><a href="#cierre">Cierre y Compromiso (5 min)</a></li>
+                <li><a href="#roles">Preguntas por Rol</a></li>
+                <li><a href="#senales">Señales a Detectar</a></li>
+            </ul>
+        </div>
+
+        <!-- ANTES DE LA VISITA -->
+        <div class="section" id="antes">
+            <div class="section-header">
+                <span class="section-icon">📋</span>
+                <div>
+                    <div class="section-title">Antes de la Visita</div>
+                    <div class="section-subtitle">Preparación obligatoria</div>
+                </div>
+            </div>
+
+            <div class="checklist">
+                <h4>Checklist de Preparación</h4>
+                <label><input type="checkbox"> Tablet/laptop cargada con mockups funcionando</label>
+                <label><input type="checkbox"> Conexión a internet o mockups offline</label>
+                <label><input type="checkbox"> Ficha de evaluación impresa (1 por restaurante)</label>
+                <label><input type="checkbox"> Libreta y lapicera para notas</label>
+                <label><input type="checkbox"> Teléfono para grabar (pedir permiso)</label>
+                <label><input type="checkbox"> Horario ideal: 15:00-17:00 (entre servicios)</label>
+            </div>
+
+            <div class="tip-box">
+                <h4>Consejo Clave</h4>
+                <p>No vendas. Escuchá. Tu objetivo es descubrir si el problema existe, no convencer de que tu solución es buena. Las mejores entrevistas son 80% escuchar, 20% preguntar.</p>
+            </div>
+        </div>
+
+        <!-- APERTURA -->
+        <div class="section" id="apertura">
+            <div class="section-header">
+                <span class="section-icon">👋</span>
+                <div>
+                    <div class="section-title">Apertura</div>
+                    <div class="section-subtitle">Romper el hielo y establecer contexto</div>
+                </div>
+                <span class="time-badge">5 min</span>
+            </div>
+
+            <div class="script-box">
+                Hola, soy [nombre]. Estoy investigando cómo funcionan los sistemas de gestión en restaurantes porque estamos pensando en crear uno nuevo. No vengo a venderte nada hoy - solo quiero entender tu operación y los problemas que enfrentás día a día. ¿Tenés 30 minutos para charlar?
+            </div>
+
+            <div class="question-group">
+                <h3><span>1</span> Contexto del negocio</h3>
+                <div class="question principal">
+                    <strong>¿Hace cuánto tenés el restaurante?</strong>
+                    <em>Buscar: experiencia, si es su primer local o tiene más</em>
+                </div>
+                <div class="question probe">
+                    ¿Cuántas mesas tienen? ¿Cuántos turnos trabajan?
+                </div>
+                <div class="question probe">
+                    ¿Hacen delivery? ¿Con qué apps?
+                </div>
+            </div>
+
+            <div class="question-group">
+                <h3><span>2</span> Sistema actual</h3>
+                <div class="question principal">
+                    <strong>¿Qué sistema usás hoy para tomar pedidos y cobrar?</strong>
+                    <em>Buscar: nombre del sistema, si están contentos, hace cuánto lo usan</em>
+                </div>
+                <div class="question probe">
+                    ¿Lo elegiste vos o ya estaba cuando arrancaste?
+                </div>
+            </div>
+        </div>
+
+        <!-- DESCUBRIMIENTO DEL DOLOR -->
+        <div class="section" id="dolor">
+            <div class="section-header">
+                <span class="section-icon">😤</span>
+                <div>
+                    <div class="section-title">Descubrimiento del Dolor</div>
+                    <div class="section-subtitle">Encontrar los problemas reales</div>
+                </div>
+                <span class="time-badge">10 min</span>
+            </div>
+
+            <div class="intro-box">
+                <h4>Objetivo</h4>
+                <p>Hacerlos hablar de sus frustraciones sin sugerir respuestas. Si vos decís "¿te pasa que...?" estás contaminando la respuesta. Dejá que ellos mencionen los problemas.</p>
+            </div>
+
+            <div class="question-group">
+                <h3><span>1</span> Pregunta madre</h3>
+                <div class="question principal">
+                    <strong>Contame sobre un sábado a la noche típico. ¿Qué es lo más estresante de la operación?</strong>
+                    <em>Dejá que hablen. No interrumpas. Tomá nota de todo.</em>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <h3><span>2</span> Profundizar en problemas mencionados</h3>
+                <div class="question">
+                    <strong>¿Y eso pasa seguido? ¿Cuántas veces por semana?</strong>
+                </div>
+                <div class="question">
+                    <strong>¿Y qué hacés cuando pasa eso?</strong>
+                </div>
+                <div class="question">
+                    <strong>¿Cuánto tiempo/plata te cuesta ese problema?</strong>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <h3><span>3</span> Problemas específicos (solo si no los mencionaron)</h3>
+                <div class="question">
+                    <strong>¿Cómo manejan cuando alguien de la mesa se quiere ir antes y pagar solo lo suyo?</strong>
+                </div>
+                <div class="question">
+                    <strong>¿Qué pasa cuando la cocina está llena y entran pedidos de delivery?</strong>
+                </div>
+                <div class="question">
+                    <strong>¿Cómo saben si un plato se está demorando demasiado?</strong>
+                </div>
+                <div class="question">
+                    <strong>¿Tuvieron algún problema con alergias o restricciones alimentarias?</strong>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <h4>Atención: Señales de alerta</h4>
+                <p>Si dicen "la verdad todo funciona bien" o "no tenemos problemas", probablemente no son tu cliente ideal. No fuerces la venta. Agradecé y pasá al siguiente.</p>
+            </div>
+        </div>
+
+        <!-- DEMO -->
+        <div class="section" id="demo">
+            <div class="section-header">
+                <span class="section-icon">📱</span>
+                <div>
+                    <div class="section-title">Demo del Mockup</div>
+                    <div class="section-subtitle">Mostrar la solución propuesta</div>
+                </div>
+                <span class="time-badge">15 min</span>
+            </div>
+
+            <div class="script-box">
+                Basándonos en problemas como los que mencionás, estamos diseñando algo. Quiero mostrarte cómo se vería y que me digas con total honestidad si esto te serviría o no. No tengas miedo de decirme que no te gusta algo - eso me ayuda más que un "sí" falso.
+            </div>
+
+            <div class="demo-steps">
+                <h4>Orden de demostración</h4>
+                <ol>
+                    <li><strong>Empezá por el problema que mencionaron.</strong> Si hablaron de división de cuentas, mostrá eso primero.</li>
+                    <li><strong>Terminal Mozo:</strong> Mostrá el mapa de mesas, cómo se toma un pedido, la división de cuenta.</li>
+                    <li><strong>KDS Cocina:</strong> Mostrá las alertas de alérgenos y el cronómetro.</li>
+                    <li><strong>Cliente QR:</strong> Mostrá cómo el cliente paga solo desde su celular.</li>
+                    <li><strong>Centro de Control:</strong> Mostrá el semáforo de mesas y la válvula de delivery.</li>
+                </ol>
+            </div>
+
+            <div class="question-group">
+                <h3><span>1</span> Durante la demo</h3>
+                <div class="question principal">
+                    <strong>¿Esto resuelve el problema que me contaste antes?</strong>
+                </div>
+                <div class="question">
+                    <strong>¿Qué es lo primero que pensás cuando ves esto?</strong>
+                </div>
+                <div class="question">
+                    <strong>¿Hay algo que no entendés o te parece confuso?</strong>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <h3><span>2</span> Después de la demo</h3>
+                <div class="question principal">
+                    <strong>Si mañana tuvieras esto funcionando, ¿qué es lo primero que harías con él?</strong>
+                    <em>Buscar: casos de uso concretos, no respuestas genéricas</em>
+                </div>
+                <div class="question">
+                    <strong>¿Qué le agregarías que no viste?</strong>
+                </div>
+                <div class="question">
+                    <strong>¿Qué le sacarías porque te parece innecesario?</strong>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <h4>Observá las reacciones</h4>
+                <p>Prestá atención a: ¿Se inclinan hacia la pantalla? ¿Tocan la tablet instintivamente? ¿Llaman a un empleado para que vea? Esas son señales positivas más valiosas que lo que dicen.</p>
+            </div>
+        </div>
+
+        <!-- PRECIO -->
+        <div class="section" id="precio">
+            <div class="section-header">
+                <span class="section-icon">💰</span>
+                <div>
+                    <div class="section-title">Validación de Precio</div>
+                    <div class="section-subtitle">El momento de la verdad</div>
+                </div>
+                <span class="time-badge">5 min</span>
+            </div>
+
+            <div class="intro-box">
+                <h4>Por qué esto es crucial</h4>
+                <p>Si no están dispuestos a pagar, no tenés negocio. Es mejor descubrirlo ahora que después de programar 6 meses.</p>
+            </div>
+
+            <div class="question-group">
+                <h3><span>1</span> Anclaje de contexto</h3>
+                <div class="question principal">
+                    <strong>¿Cuánto pagás hoy por tu sistema actual por mes?</strong>
+                    <em>Esto te da el ancla de precio del mercado</em>
+                </div>
+                <div class="question probe">
+                    ¿Incluye soporte? ¿Actualizaciones?
+                </div>
+            </div>
+
+            <div class="question-group">
+                <h3><span>2</span> Disposición a pagar</h3>
+                <div class="question principal">
+                    <strong>Si todo lo que te mostré funcionara perfectamente, ¿cuánto pagarías por mes por esto?</strong>
+                    <em>Dejá que ellos digan el número primero. No ancles vos.</em>
+                </div>
+                <div class="question probe">
+                    ¿Y si te dijera que cuesta $XX.000/mes, qué te parecería?
+                    <em>(Usá un precio 20% más alto de lo que pensás cobrar)</em>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <h3><span>3</span> Validar con billetera</h3>
+                <div class="question principal">
+                    <strong>Si empezamos a desarrollarlo y te doy acceso anticipado gratis a cambio de feedback semanal durante 3 meses, ¿te interesaría?</strong>
+                    <em class="green-flag">Si dice SÍ: "Perfecto, ¿me dejás tu WhatsApp para coordinar?"</em>
+                    <em class="red-flag">Si dice "después vemos": No es un cliente real</em>
+                </div>
+            </div>
+        </div>
+
+        <!-- CIERRE -->
+        <div class="section" id="cierre">
+            <div class="section-header">
+                <span class="section-icon">🤝</span>
+                <div>
+                    <div class="section-title">Cierre y Compromiso</div>
+                    <div class="section-subtitle">Asegurar el próximo paso</div>
+                </div>
+                <span class="time-badge">5 min</span>
+            </div>
+
+            <div class="question-group">
+                <h3><span>1</span> Si mostró interés</h3>
+                <div class="script-box">
+                    Genial. Lo que voy a hacer es seguir hablando con más restaurantes, y cuando tengamos una versión funcionando (en unas semanas) te contacto para que la pruebes gratis. A cambio solo te pido feedback honesto. ¿Te parece?
+                </div>
+                <div class="question">
+                    <strong>¿Quién más de tu equipo debería verlo? ¿Tu cajero? ¿Tu chef?</strong>
+                    <em>Intentá agendar una segunda visita con más roles</em>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <h3><span>2</span> Referidos</h3>
+                <div class="question principal">
+                    <strong>¿Conocés otros dueños de restaurantes que tengan problemas parecidos?</strong>
+                    <em>Un referido es oro. Pedí nombre y contacto.</em>
+                </div>
+            </div>
+
+            <div class="checklist">
+                <h4>Antes de irte, asegurate de tener:</h4>
+                <label><input type="checkbox"> Nombre y WhatsApp del dueño</label>
+                <label><input type="checkbox"> Nombre del restaurante y dirección</label>
+                <label><input type="checkbox"> Cantidad de mesas y empleados</label>
+                <label><input type="checkbox"> Sistema actual que usan</label>
+                <label><input type="checkbox"> Top 3 problemas que mencionaron</label>
+                <label><input type="checkbox"> Rango de precio que pagarían</label>
+                <label><input type="checkbox"> Compromiso de piloto (sí/no/quizás)</label>
+            </div>
+        </div>
+
+        <!-- PREGUNTAS POR ROL -->
+        <div class="section" id="roles">
+            <div class="section-header">
+                <span class="section-icon">👥</span>
+                <div>
+                    <div class="section-title">Preguntas Específicas por Rol</div>
+                    <div class="section-subtitle">Si podés hablar con el mozo, cajero o cocinero</div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <h3>👔 Para el Dueño/Manager</h3>
+                <div class="question">¿Cómo sabés si un mozo está robando o haciendo descuentos sin autorización?</div>
+                <div class="question">¿Cuánto perdés por mes en platos que se hacen mal o se devuelven?</div>
+                <div class="question">¿Podés ver las ventas del día desde tu casa o tenés que estar en el local?</div>
+                <div class="question">¿Qué pasa cuando el delivery colapsa la cocina?</div>
+            </div>
+
+            <div class="question-group">
+                <h3>📱 Para el Mozo</h3>
+                <div class="question">¿Qué es lo que más odiás del sistema que usan ahora?</div>
+                <div class="question">¿Cuánto tiempo perdés por turno en problemas con el sistema?</div>
+                <div class="question">¿Qué pasa cuando querés dividir una cuenta en el sistema?</div>
+                <div class="question">¿Cómo manejás cuando un cliente tiene alergia?</div>
+                <div class="question">¿Las propinas digitales te llegan a vos o al dueño?</div>
+            </div>
+
+            <div class="question-group">
+                <h3>👨‍🍳 Para el Cocinero</h3>
+                <div class="question">¿Cómo te llegan los pedidos? ¿Papel, pantalla, gritos?</div>
+                <div class="question">¿Alguna vez mandaste un plato con algo que el cliente no podía comer?</div>
+                <div class="question">¿Sabés cuánto tiempo lleva cada plato en preparación?</div>
+                <div class="question">¿Qué pasa cuando entran muchos pedidos de delivery juntos?</div>
+            </div>
+
+            <div class="question-group">
+                <h3>💰 Para el Cajero</h3>
+                <div class="question">¿El sistema tiene atajos de teclado o tenés que usar mouse para todo?</div>
+                <div class="question">¿Cuánto tardás en emitir una factura A con CUIT?</div>
+                <div class="question">¿Qué pasa cuando querés cobrar a una sola persona de una mesa?</div>
+                <div class="question">¿Las propinas digitales cómo las registrás?</div>
+            </div>
+        </div>
+
+        <!-- SEÑALES -->
+        <div class="section" id="senales">
+            <div class="section-header">
+                <span class="section-icon">🚦</span>
+                <div>
+                    <div class="section-title">Señales a Detectar</div>
+                    <div class="section-subtitle">Cómo saber si tenés un cliente real</div>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <h3 class="green-flag">Señales POSITIVAS (cliente potencial real)</h3>
+                <div class="question" style="border-left-color: #4caf50;">
+                    Se inclina hacia la pantalla cuando mostrás algo
+                </div>
+                <div class="question" style="border-left-color: #4caf50;">
+                    Llama a un empleado: "Vení a ver esto"
+                </div>
+                <div class="question" style="border-left-color: #4caf50;">
+                    Pregunta "¿Cuándo estaría listo?"
+                </div>
+                <div class="question" style="border-left-color: #4caf50;">
+                    Cuenta historias específicas de problemas con emoción
+                </div>
+                <div class="question" style="border-left-color: #4caf50;">
+                    Pregunta por el precio antes de que vos lo menciones
+                </div>
+                <div class="question" style="border-left-color: #4caf50;">
+                    Te da su WhatsApp sin que se lo pidas
+                </div>
+                <div class="question" style="border-left-color: #4caf50;">
+                    Ofrece presentarte a otros dueños de restaurantes
+                </div>
+            </div>
+
+            <div class="question-group">
+                <h3 class="red-flag">Señales NEGATIVAS (no es tu cliente)</h3>
+                <div class="question" style="border-left-color: #e94560;">
+                    "Está interesante, después lo veo"
+                </div>
+                <div class="question" style="border-left-color: #e94560;">
+                    "La verdad el sistema que tenemos anda bien"
+                </div>
+                <div class="question" style="border-left-color: #e94560;">
+                    Mira el celular mientras le mostrás
+                </div>
+                <div class="question" style="border-left-color: #e94560;">
+                    "Mandame un mail con la info"
+                </div>
+                <div class="question" style="border-left-color: #e94560;">
+                    No puede darte ejemplos concretos de problemas
+                </div>
+                <div class="question" style="border-left-color: #e94560;">
+                    "Tendría que hablarlo con mi socio" (y no ofrece presentártelo)
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <h4>Regla de oro</h4>
+                <p>5 entrevistas con señales positivas valen más que 20 con señales tibias. Buscá a los que tienen el problema en carne viva, no a los que "les vendría bien".</p>
+            </div>
+        </div>
+
+        <!-- NOTAS -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-icon">📝</span>
+                <div>
+                    <div class="section-title">Espacio para Notas</div>
+                </div>
+            </div>
+            <textarea class="notes-area" placeholder="Escribí tus notas de la entrevista acá..."></textarea>
+        </div>
+
+    </div>
+</body>
+</html>

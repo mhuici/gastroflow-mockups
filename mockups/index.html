@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GastroFlow - Mockups de Validación</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .logo {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .logo span {
+            color: #e94560;
+        }
+
+        .tagline {
+            font-size: 20px;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(233, 69, 96, 0.2);
+            color: #e94560;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 60px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #e94560;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-icon {
+            font-size: 50px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .card-user {
+            display: inline-block;
+            background: #252545;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        .card-desc {
+            color: #aaa;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .card-features {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .feature-tag {
+            background: rgba(0, 217, 165, 0.2);
+            color: #00d9a5;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .instructions h2 {
+            font-size: 24px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .instructions ol {
+            padding-left: 25px;
+            color: #aaa;
+            line-height: 2;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+        }
+
+        .instructions strong {
+            color: #fff;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .footer a {
+            color: #e94560;
+            text-decoration: none;
+        }
+
+        /* Mobile QR card special */
+        .card.mobile {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.1), rgba(233, 69, 96, 0.05));
+            border-color: rgba(233, 69, 96, 0.3);
+        }
+
+        .card.mobile .card-icon {
+            font-size: 40px;
+        }
+
+        .mobile-note {
+            background: #e94560;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🍽️ Gastro<span>Flow</span></div>
+            <p class="tagline">El primer software diseñado por mozos y clientes, no por programadores.</p>
+            <span class="badge">📋 MOCKUPS DE VALIDACIÓN v1.0</span>
+        </div>
+
+        <div class="cards-grid">
+            <a href="terminal-mozo.html" class="card">
+                <div class="card-icon">📱</div>
+                <div class="card-title">Terminal Mozo</div>
+                <div class="card-user">👤 Para: Mozos / Corredores</div>
+                <p class="card-desc">
+                    El corazón del sistema. Toma de pedidos, división de cuenta en segundos,
+                    marchar parcial y alertas de alergias visibles.
+                </p>
+                <div class="card-features">
+                    <span class="feature-tag">Mapa de mesas</span>
+                    <span class="feature-tag">Drag & Drop</span>
+                    <span class="feature-tag">Modificadores</span>
+                    <span class="feature-tag">Alertas alérgenos</span>
+                </div>
+            </a>
+
+            <a href="kds-cocina.html" class="card">
+                <div class="card-icon">🔥</div>
+                <div class="card-title">KDS Cocina</div>
+                <div class="card-user">👨‍🍳 Para: Cocineros</div>
+                <p class="card-desc">
+                    Pantalla táctil que reemplaza el papel. Comandas visuales con colores
+                    por urgencia y confirmación obligatoria de protocolos de alérgenos.
+                </p>
+                <div class="card-features">
+                    <span class="feature-tag">Cronómetro</span>
+                    <span class="feature-tag">ALÉRGENO OK</span>
+                    <span class="feature-tag">Estados visuales</span>
+                </div>
+            </a>
+
+            <a href="caja.html" class="card">
+                <div class="card-icon">💰</div>
+                <div class="card-title">Caja</div>
+                <div class="card-user">🧑‍💼 Para: Cajeros</div>
+                <p class="card-desc">
+                    Velocidad de operación con hotkeys (F1=Efectivo, F2=Débito),
+                    facturación AFIP integrada y registro separado de propinas.
+                </p>
+                <div class="card-features">
+                    <span class="feature-tag">Hotkeys</span>
+                    <span class="feature-tag">Factura A/B</span>
+                    <span class="feature-tag">CUIT automático</span>
+                    <span class="feature-tag">Propinas</span>
+                </div>
+            </a>
+
+            <a href="cliente-qr.html" class="card mobile">
+                <div class="card-icon">📲</div>
+                <div class="card-title">Cliente QR</div>
+                <div class="card-user">🧑 Para: Comensales</div>
+                <p class="card-desc">
+                    El diferencial. El cliente escanea el QR, ve su cuenta en tiempo real,
+                    paga su parte sin esperar al mozo y deja propina digital.
+                </p>
+                <div class="card-features">
+                    <span class="feature-tag">Auto-pago</span>
+                    <span class="feature-tag">Stock vivo</span>
+                    <span class="feature-tag">Llamar mozo</span>
+                    <span class="feature-tag">Propina digital</span>
+                </div>
+                <div class="mobile-note">📱 Optimizado para celular</div>
+            </a>
+
+            <a href="centro-control.html" class="card">
+                <div class="card-icon">🎛️</div>
+                <div class="card-title">Centro de Control</div>
+                <div class="card-user">👔 Para: Dueño / Manager</div>
+                <p class="card-desc">
+                    Dashboard en tiempo real con semáforo de mesas, válvula de delivery
+                    inteligente, alertas de camping y reporte de mermas.
+                </p>
+                <div class="card-features">
+                    <span class="feature-tag">Mapa en vivo</span>
+                    <span class="feature-tag">Throttling delivery</span>
+                    <span class="feature-tag">Alertas</span>
+                    <span class="feature-tag">Mermas</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- MATERIALES DE VALIDACION -->
+        <h2 style="font-size: 28px; margin-bottom: 25px; display: flex; align-items: center; gap: 15px;">
+            📋 Materiales de Validación
+        </h2>
+
+        <div class="cards-grid" style="margin-bottom: 40px;">
+            <a href="pitch-rapido.html" class="card" style="background: linear-gradient(135deg, rgba(0, 217, 165, 0.1), rgba(0, 217, 165, 0.05)); border-color: rgba(0, 217, 165, 0.3);">
+                <div class="card-icon">🎤</div>
+                <div class="card-title">Pitch Rápido</div>
+                <div class="card-user">⏱️ 2 minutos</div>
+                <p class="card-desc">
+                    Presentación de 8 slides para captar la atención del dueño.
+                    Usá las flechas ← → para navegar.
+                </p>
+                <div class="card-features">
+                    <span class="feature-tag" style="background: rgba(0, 217, 165, 0.3);">Problema</span>
+                    <span class="feature-tag" style="background: rgba(0, 217, 165, 0.3);">Solución</span>
+                    <span class="feature-tag" style="background: rgba(0, 217, 165, 0.3);">Diferencial</span>
+                </div>
+            </a>
+
+            <a href="guion-validacion.html" class="card" style="background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 193, 7, 0.05)); border-color: rgba(255, 193, 7, 0.3);">
+                <div class="card-icon">📝</div>
+                <div class="card-title">Guión de Entrevista</div>
+                <div class="card-user">⏱️ 40 minutos</div>
+                <p class="card-desc">
+                    Guía completa paso a paso para entrevistar restaurantes.
+                    Incluye preguntas por rol y señales a detectar.
+                </p>
+                <div class="card-features">
+                    <span class="feature-tag" style="background: rgba(255, 193, 7, 0.3); color: #e6a800;">Apertura</span>
+                    <span class="feature-tag" style="background: rgba(255, 193, 7, 0.3); color: #e6a800;">Dolor</span>
+                    <span class="feature-tag" style="background: rgba(255, 193, 7, 0.3); color: #e6a800;">Demo</span>
+                    <span class="feature-tag" style="background: rgba(255, 193, 7, 0.3); color: #e6a800;">Precio</span>
+                </div>
+            </a>
+
+            <a href="ficha-evaluacion.html" class="card" style="background: linear-gradient(135deg, rgba(33, 150, 243, 0.1), rgba(33, 150, 243, 0.05)); border-color: rgba(33, 150, 243, 0.3);">
+                <div class="card-icon">📊</div>
+                <div class="card-title">Ficha de Evaluación</div>
+                <div class="card-user">🖨️ Imprimible</div>
+                <p class="card-desc">
+                    Una ficha por restaurante para tomar notas durante la visita.
+                    Incluye checklist y sistema de scoring HOT/WARM/COLD.
+                </p>
+                <div class="card-features">
+                    <span class="feature-tag" style="background: rgba(33, 150, 243, 0.3); color: #2196f3;">Datos</span>
+                    <span class="feature-tag" style="background: rgba(33, 150, 243, 0.3); color: #2196f3;">Problemas</span>
+                    <span class="feature-tag" style="background: rgba(33, 150, 243, 0.3); color: #2196f3;">Veredicto</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="instructions">
+            <h2>🚀 Proceso de Validación Recomendado</h2>
+            <ol>
+                <li><strong>Antes de ir:</strong> Imprimí 5-10 fichas de evaluación. Cargá el pitch y mockups en tablet.</li>
+                <li><strong>Romper el hielo:</strong> Usá el Pitch Rápido (2 min) para captar atención del dueño.</li>
+                <li><strong>Entrevistar:</strong> Seguí el Guión de Entrevista paso a paso. No vendas, escuchá.</li>
+                <li><strong>Mostrar mockups:</strong> Empezá por el problema que ellos mencionaron.</li>
+                <li><strong>Documentar:</strong> Completá la Ficha de Evaluación DURANTE la visita, no después.</li>
+                <li><strong>Clasificar:</strong> Al final, marcá HOT / WARM / COLD según las señales.</li>
+                <li><strong>Seguimiento:</strong> Los HOT los contactás en 48hs. Los WARM en 1 semana.</li>
+            </ol>
+        </div>
+
+        <div class="footer">
+            <p>GastroFlow - Mockups de Validación</p>
+            <p style="margin-top: 10px;">Creados para validar antes de programar. No construyas lo que nadie quiere.</p>
+        </div>
+    </div>
+</body>
+</html>

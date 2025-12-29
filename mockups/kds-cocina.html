@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KDS Cocina - GastroFlow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* === HEADER === */
+        .header {
+            background: #1a1a1a;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #333;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .stat-pendientes .stat-value { color: #ffc107; }
+        .stat-preparando .stat-value { color: #2196f3; }
+        .stat-listos .stat-value { color: #4caf50; }
+
+        .time {
+            font-size: 48px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        /* === COMANDAS GRID === */
+        .comandas-container {
+            padding: 20px;
+            height: calc(100vh - 90px);
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        .comandas-grid {
+            display: flex;
+            gap: 20px;
+            height: 100%;
+        }
+
+        /* === COMANDA CARD === */
+        .comanda {
+            background: #1a1a1a;
+            border-radius: 12px;
+            width: 320px;
+            min-width: 320px;
+            display: flex;
+            flex-direction: column;
+            border: 3px solid #333;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .comanda.urgente {
+            border-color: #ff4444;
+            animation: pulse-urgente 1s infinite;
+        }
+
+        .comanda.warning {
+            border-color: #ffc107;
+        }
+
+        .comanda.ok {
+            border-color: #4caf50;
+        }
+
+        @keyframes pulse-urgente {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.5); }
+            50% { box-shadow: 0 0 30px 10px rgba(255, 68, 68, 0.3); }
+        }
+
+        /* === COMANDA HEADER === */
+        .comanda-header {
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #333;
+        }
+
+        .comanda.urgente .comanda-header {
+            background: linear-gradient(90deg, rgba(255,68,68,0.3) 0%, transparent 100%);
+        }
+
+        .comanda.warning .comanda-header {
+            background: linear-gradient(90deg, rgba(255,193,7,0.2) 0%, transparent 100%);
+        }
+
+        .mesa-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mesa-numero {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .mesa-meta {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mesa-mozo {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .mesa-comensales {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .comanda-timer {
+            text-align: right;
+        }
+
+        .timer-value {
+            font-size: 28px;
+            font-weight: bold;
+            font-family: monospace;
+        }
+
+        .timer-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .comanda.urgente .timer-value { color: #ff4444; }
+        .comanda.warning .timer-value { color: #ffc107; }
+        .comanda.ok .timer-value { color: #4caf50; }
+
+        /* === COMANDA ITEMS === */
+        .comanda-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .comanda-item {
+            background: #252525;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 5px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .comanda-item.pendiente {
+            border-left-color: #ffc107;
+        }
+
+        .comanda-item.preparando {
+            border-left-color: #2196f3;
+            background: #1a2a3a;
+        }
+
+        .comanda-item.listo {
+            border-left-color: #4caf50;
+            opacity: 0.6;
+        }
+
+        .comanda-item.alergia {
+            background: linear-gradient(90deg, #3d1a1a 0%, #252525 40%);
+            border: 2px solid #ff4444;
+            animation: pulse-alergia 2s infinite;
+        }
+
+        @keyframes pulse-alergia {
+            0%, 100% { border-color: #ff4444; }
+            50% { border-color: #ff8888; }
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .item-cantidad {
+            background: #ff6b35;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: 12px;
+        }
+
+        .item-nombre {
+            font-size: 20px;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .item-estado-btn {
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: none;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .item-estado-btn.pendiente {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .item-estado-btn.preparando {
+            background: #2196f3;
+            color: #fff;
+        }
+
+        .item-estado-btn.listo {
+            background: #4caf50;
+            color: #fff;
+        }
+
+        .item-estado-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* === MODIFICADORES === */
+        .item-mods {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .mod-tag {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .mod-quitar {
+            background: #ff4444;
+            color: white;
+        }
+
+        .mod-agregar {
+            background: #4caf50;
+            color: white;
+        }
+
+        /* === ALERGIA ALERT === */
+        .alergia-alert {
+            background: #ff4444;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: bold;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .alergia-text {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .alergia-icon {
+            font-size: 24px;
+        }
+
+        .alergia-ok-btn {
+            background: white;
+            color: #ff4444;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .alergia-ok-btn:hover {
+            transform: scale(1.05);
+            background: #ffe0e0;
+        }
+
+        .alergia-ok-btn.confirmed {
+            background: #4caf50;
+            color: white;
+        }
+
+        /* === COMANDA FOOTER === */
+        .comanda-footer {
+            padding: 15px;
+            border-top: 2px solid #333;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-comanda {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-comanda:hover {
+            transform: scale(1.02);
+        }
+
+        .btn-listo {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+        }
+
+        .btn-listo:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-llamar {
+            background: #333;
+            color: white;
+            flex: 0.5;
+        }
+
+        /* === EMPTY STATE === */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #444;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .empty-text {
+            font-size: 24px;
+        }
+
+        /* === NOTIFICATION === */
+        .notification {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #4caf50;
+            color: white;
+            padding: 20px 40px;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.active {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .notification.warning {
+            background: #ff4444;
+        }
+
+        /* === SOUND INDICATOR === */
+        .sound-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            padding: 15px 25px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .sound-indicator:hover {
+            background: #444;
+        }
+
+        /* === LEYENDA === */
+        .leyenda {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #1a1a1a;
+            padding: 15px 20px;
+            border-radius: 12px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .leyenda-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #888;
+        }
+
+        .leyenda-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .color-pendiente { background: #ffc107; }
+        .color-preparando { background: #2196f3; }
+        .color-listo { background: #4caf50; }
+        .color-urgente { background: #ff4444; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🔥 COCINA</div>
+        <div class="stats">
+            <div class="stat stat-pendientes">
+                <div class="stat-value" id="stat-pendientes">5</div>
+                <div class="stat-label">Pendientes</div>
+            </div>
+            <div class="stat stat-preparando">
+                <div class="stat-value" id="stat-preparando">3</div>
+                <div class="stat-label">Preparando</div>
+            </div>
+            <div class="stat stat-listos">
+                <div class="stat-value" id="stat-listos">2</div>
+                <div class="stat-label">Listos</div>
+            </div>
+        </div>
+        <div class="time" id="clock">21:47</div>
+    </div>
+
+    <div class="comandas-container">
+        <div class="comandas-grid" id="comandas-grid">
+            <!-- Comandas generadas dinámicamente -->
+        </div>
+    </div>
+
+    <div class="leyenda">
+        <div class="leyenda-item">
+            <div class="leyenda-color color-pendiente"></div>
+            <span>Pendiente</span>
+        </div>
+        <div class="leyenda-item">
+            <div class="leyenda-color color-preparando"></div>
+            <span>Preparando</span>
+        </div>
+        <div class="leyenda-item">
+            <div class="leyenda-color color-listo"></div>
+            <span>Listo</span>
+        </div>
+        <div class="leyenda-item">
+            <div class="leyenda-color color-urgente"></div>
+            <span>+15 min</span>
+        </div>
+    </div>
+
+    <div class="sound-indicator">
+        🔊 Sonido ON
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // === DATOS DE EJEMPLO ===
+        const comandas = [
+            {
+                id: 1,
+                mesa: 5,
+                mozo: 'Carlos M.',
+                comensales: 6,
+                tiempoInicio: Date.now() - 18 * 60 * 1000, // 18 min ago
+                items: [
+                    { nombre: 'Bife de Chorizo', cantidad: 1, estado: 'preparando', mods: [] },
+                    {
+                        nombre: 'Salmón Grillé',
+                        cantidad: 1,
+                        estado: 'pendiente',
+                        mods: [],
+                        alergia: 'SIN LACTOSA',
+                        alergiaConfirmada: false
+                    },
+                ]
+            },
+            {
+                id: 2,
+                mesa: 2,
+                mozo: 'María L.',
+                comensales: 4,
+                tiempoInicio: Date.now() - 8 * 60 * 1000, // 8 min ago
+                items: [
+                    {
+                        nombre: 'Hamburguesa Clásica',
+                        cantidad: 1,
+                        estado: 'preparando',
+                        mods: [{ tipo: 'quitar', texto: 'Sin Cebolla' }]
+                    },
+                    {
+                        nombre: 'Milanesa Napolitana',
+                        cantidad: 1,
+                        estado: 'pendiente',
+                        mods: [{ tipo: 'agregar', texto: '+ Papas' }],
+                        alergia: 'SIN TACC',
+                        alergiaConfirmada: false
+                    },
+                ]
+            },
+            {
+                id: 3,
+                mesa: 7,
+                mozo: 'Carlos M.',
+                comensales: 3,
+                tiempoInicio: Date.now() - 3 * 60 * 1000, // 3 min ago
+                items: [
+                    { nombre: 'Ensalada César', cantidad: 1, estado: 'preparando', mods: [] },
+                    {
+                        nombre: 'Ravioles',
+                        cantidad: 1,
+                        estado: 'pendiente',
+                        mods: [
+                            { tipo: 'quitar', texto: 'Sin Nuez' },
+                            { tipo: 'agregar', texto: '+ Salsa Blanca' }
+                        ]
+                    },
+                ]
+            },
+            {
+                id: 4,
+                mesa: 12,
+                mozo: 'Pedro S.',
+                comensales: 2,
+                tiempoInicio: Date.now() - 1 * 60 * 1000, // 1 min ago
+                items: [
+                    { nombre: 'Pizza Muzzarella', cantidad: 1, estado: 'pendiente', mods: [] },
+                    {
+                        nombre: 'Pizza Napolitana',
+                        cantidad: 1,
+                        estado: 'pendiente',
+                        mods: [{ tipo: 'agregar', texto: '+ Jamón' }]
+                    },
+                ]
+            },
+        ];
+
+        // === FUNCIONES ===
+        function getTimerClass(minutos) {
+            if (minutos >= 15) return 'urgente';
+            if (minutos >= 10) return 'warning';
+            return 'ok';
+        }
+
+        function formatTimer(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function renderComandas() {
+            const grid = document.getElementById('comandas-grid');
+
+            if (comandas.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">✨</div>
+                        <div class="empty-text">Sin comandas pendientes</div>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = comandas.map(comanda => {
+                const tiempoTranscurrido = Date.now() - comanda.tiempoInicio;
+                const minutos = Math.floor(tiempoTranscurrido / 60000);
+                const timerClass = getTimerClass(minutos);
+
+                const tieneAlergiasPendientes = comanda.items.some(
+                    item => item.alergia && !item.alergiaConfirmada
+                );
+
+                return `
+                    <div class="comanda ${timerClass}" data-id="${comanda.id}">
+                        <div class="comanda-header">
+                            <div class="mesa-info">
+                                <span class="mesa-numero">${comanda.mesa}</span>
+                                <div class="mesa-meta">
+                                    <span class="mesa-mozo">👤 ${comanda.mozo}</span>
+                                    <span class="mesa-comensales">${comanda.comensales} comensales</span>
+                                </div>
+                            </div>
+                            <div class="comanda-timer">
+                                <div class="timer-value">${formatTimer(tiempoTranscurrido)}</div>
+                                <div class="timer-label">en cocina</div>
+                            </div>
+                        </div>
+
+                        <div class="comanda-items">
+                            ${comanda.items.map((item, idx) => `
+                                <div class="comanda-item ${item.estado} ${item.alergia ? 'alergia' : ''}">
+                                    <div class="item-header">
+                                        <span class="item-cantidad">${item.cantidad}</span>
+                                        <span class="item-nombre">${item.nombre}</span>
+                                        <button class="item-estado-btn ${item.estado}"
+                                                onclick="cambiarEstadoItem(${comanda.id}, ${idx})">
+                                            ${item.estado === 'pendiente' ? 'INICIAR' :
+                                              item.estado === 'preparando' ? 'LISTO' : '✓'}
+                                        </button>
+                                    </div>
+
+                                    ${item.mods.length > 0 ? `
+                                        <div class="item-mods">
+                                            ${item.mods.map(mod => `
+                                                <span class="mod-tag mod-${mod.tipo}">${mod.texto}</span>
+                                            `).join('')}
+                                        </div>
+                                    ` : ''}
+
+                                    ${item.alergia && !item.alergiaConfirmada ? `
+                                        <div class="alergia-alert">
+                                            <div class="alergia-text">
+                                                <span class="alergia-icon">⚠️</span>
+                                                <span>${item.alergia}</span>
+                                            </div>
+                                            <button class="alergia-ok-btn"
+                                                    onclick="confirmarAlergia(${comanda.id}, ${idx})">
+                                                ALÉRGENO OK
+                                            </button>
+                                        </div>
+                                    ` : ''}
+
+                                    ${item.alergia && item.alergiaConfirmada ? `
+                                        <div class="alergia-alert" style="background: #4caf50;">
+                                            <div class="alergia-text">
+                                                <span class="alergia-icon">✓</span>
+                                                <span>${item.alergia} - CONFIRMADO</span>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="comanda-footer">
+                            <button class="btn-comanda btn-llamar" onclick="llamarMozo(${comanda.id})">
+                                📢 Mozo
+                            </button>
+                            <button class="btn-comanda btn-listo"
+                                    onclick="marcarComandaLista(${comanda.id})"
+                                    ${tieneAlergiasPendientes ? 'disabled' : ''}>
+                                ${tieneAlergiasPendientes ?
+                                    '⚠️ Confirmar Alérgenos' :
+                                    '✓ TODO LISTO'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function cambiarEstadoItem(comandaId, itemIdx) {
+            const comanda = comandas.find(c => c.id === comandaId);
+            if (!comanda) return;
+
+            const item = comanda.items[itemIdx];
+            if (item.estado === 'pendiente') {
+                item.estado = 'preparando';
+                mostrarNotificacion(`Preparando: ${item.nombre}`);
+            } else if (item.estado === 'preparando') {
+                item.estado = 'listo';
+                mostrarNotificacion(`✓ Listo: ${item.nombre}`);
+            }
+
+            renderComandas();
+            updateStats();
+        }
+
+        function confirmarAlergia(comandaId, itemIdx) {
+            const comanda = comandas.find(c => c.id === comandaId);
+            if (!comanda) return;
+
+            const item = comanda.items[itemIdx];
+            item.alergiaConfirmada = true;
+
+            mostrarNotificacion(`✓ Protocolo alérgeno confirmado: ${item.alergia}`, false);
+            renderComandas();
+        }
+
+        function marcarComandaLista(comandaId) {
+            const idx = comandas.findIndex(c => c.id === comandaId);
+            if (idx === -1) return;
+
+            const comanda = comandas[idx];
+            mostrarNotificacion(`🔔 Mesa ${comanda.mesa} - PEDIDO LISTO`);
+
+            // Simular sonido
+            playBeep();
+
+            // Remover comanda después de animación
+            setTimeout(() => {
+                comandas.splice(idx, 1);
+                renderComandas();
+                updateStats();
+            }, 1000);
+        }
+
+        function llamarMozo(comandaId) {
+            const comanda = comandas.find(c => c.id === comandaId);
+            if (!comanda) return;
+
+            mostrarNotificacion(`📢 Llamando a ${comanda.mozo} - Mesa ${comanda.mesa}`, true);
+        }
+
+        function mostrarNotificacion(mensaje, esWarning = false) {
+            const notif = document.getElementById('notification');
+            notif.textContent = mensaje;
+            notif.classList.toggle('warning', esWarning);
+            notif.classList.add('active');
+            setTimeout(() => notif.classList.remove('active'), 3000);
+        }
+
+        function playBeep() {
+            // Simulación visual de sonido
+            const indicator = document.querySelector('.sound-indicator');
+            indicator.style.background = '#4caf50';
+            setTimeout(() => indicator.style.background = '#333', 500);
+        }
+
+        function updateStats() {
+            let pendientes = 0;
+            let preparando = 0;
+            let listos = 0;
+
+            comandas.forEach(c => {
+                c.items.forEach(item => {
+                    if (item.estado === 'pendiente') pendientes++;
+                    if (item.estado === 'preparando') preparando++;
+                    if (item.estado === 'listo') listos++;
+                });
+            });
+
+            document.getElementById('stat-pendientes').textContent = pendientes;
+            document.getElementById('stat-preparando').textContent = preparando;
+            document.getElementById('stat-listos').textContent = listos;
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent =
+                now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function updateTimers() {
+            renderComandas();
+        }
+
+        // === INIT ===
+        renderComandas();
+        updateStats();
+        updateClock();
+
+        setInterval(updateClock, 1000);
+        setInterval(updateTimers, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centro de Control - GastroFlow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0a0a12;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* === HEADER === */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #e94560;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(76, 175, 80, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #4caf50;
+        }
+
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: #4caf50;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #e94560;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .clock {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* === MAIN LAYOUT === */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+            padding: 20px;
+            height: calc(100vh - 80px);
+        }
+
+        /* === LEFT COLUMN === */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* === KPIs === */
+        .kpis-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #252545 100%);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #2a2a4a;
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .kpi-icon {
+            font-size: 24px;
+        }
+
+        .kpi-trend {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 10px;
+        }
+
+        .kpi-trend.up {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+
+        .kpi-trend.down {
+            background: rgba(233, 69, 96, 0.2);
+            color: #e94560;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            color: #888;
+        }
+
+        /* === SALON MAP === */
+        .salon-section {
+            flex: 1;
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            background: #252545;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: #e94560;
+        }
+
+        .salon-map {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 15px;
+            padding: 10px;
+        }
+
+        .mesa {
+            background: #252545;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .mesa:hover {
+            transform: scale(1.05);
+        }
+
+        .mesa.libre {
+            border-color: #4caf50;
+            opacity: 0.6;
+        }
+
+        .mesa.ocupada {
+            border-color: #2196f3;
+        }
+
+        .mesa.amarilla {
+            border-color: #ffc107;
+            animation: glow-yellow 2s infinite;
+        }
+
+        @keyframes glow-yellow {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 193, 7, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(255, 193, 7, 0.6); }
+        }
+
+        .mesa.roja {
+            border-color: #e94560;
+            animation: glow-red 1s infinite;
+        }
+
+        @keyframes glow-red {
+            0%, 100% { box-shadow: 0 0 10px rgba(233, 69, 96, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(233, 69, 96, 0.8); }
+        }
+
+        .mesa-numero {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .mesa-tiempo {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .mesa-monto {
+            position: absolute;
+            bottom: 8px;
+            font-size: 11px;
+            background: rgba(0,0,0,0.5);
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+
+        .mesa-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e94560;
+            color: white;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .salon-legend {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #2a2a4a;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            border: 2px solid;
+        }
+
+        .legend-verde { border-color: #4caf50; }
+        .legend-azul { border-color: #2196f3; background: #252545; }
+        .legend-amarillo { border-color: #ffc107; background: #252545; }
+        .legend-rojo { border-color: #e94560; background: #252545; }
+
+        /* === RIGHT COLUMN === */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* === DELIVERY CONTROL === */
+        .delivery-section {
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .delivery-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background: #252545;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .delivery-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .delivery-icon {
+            font-size: 28px;
+        }
+
+        .delivery-text h4 {
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .delivery-text span {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .delivery-toggle {
+            width: 60px;
+            height: 30px;
+            background: #4caf50;
+            border-radius: 15px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .delivery-toggle.off {
+            background: #e94560;
+        }
+
+        .delivery-toggle::after {
+            content: '';
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+        }
+
+        .delivery-toggle.off::after {
+            left: 32px;
+        }
+
+        .delivery-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .delivery-stat {
+            background: #252545;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .delivery-stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .delivery-stat-label {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .throttle-warning {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.2), rgba(233, 69, 96, 0.2));
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .throttle-warning.active {
+            animation: pulse-warning 1s infinite;
+        }
+
+        @keyframes pulse-warning {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .throttle-icon {
+            font-size: 24px;
+        }
+
+        .throttle-text {
+            flex: 1;
+        }
+
+        .throttle-text h4 {
+            font-size: 13px;
+            color: #ffc107;
+            margin-bottom: 3px;
+        }
+
+        .throttle-text span {
+            font-size: 11px;
+            color: #888;
+        }
+
+        /* === ALERTS === */
+        .alerts-section {
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .alerts-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .alert-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: #252545;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .alert-item:hover {
+            background: #303060;
+        }
+
+        .alert-item.urgente {
+            border-left: 4px solid #e94560;
+        }
+
+        .alert-item.warning {
+            border-left: 4px solid #ffc107;
+        }
+
+        .alert-item.info {
+            border-left: 4px solid #2196f3;
+        }
+
+        .alert-icon {
+            font-size: 20px;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .alert-desc {
+            font-size: 11px;
+            color: #888;
+        }
+
+        .alert-time {
+            font-size: 10px;
+            color: #666;
+        }
+
+        /* === MERMAS === */
+        .mermas-section {
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .mermas-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.2), rgba(233, 69, 96, 0.05));
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .mermas-total {
+            font-size: 28px;
+            font-weight: bold;
+            color: #e94560;
+        }
+
+        .mermas-label {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .mermas-list {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .merma-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #2a2a4a;
+            font-size: 13px;
+        }
+
+        .merma-item:last-child {
+            border-bottom: none;
+        }
+
+        .merma-reason {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .merma-icon {
+            font-size: 16px;
+        }
+
+        .merma-amount {
+            color: #e94560;
+            font-weight: bold;
+        }
+
+        /* === MODAL === */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .mesa-detail {
+            background: #252545;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .mesa-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .mesa-detail-number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .mesa-detail-status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-camping {
+            background: #e94560;
+        }
+
+        .mesa-detail-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .detail-stat {
+            text-align: center;
+        }
+
+        .detail-stat-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .detail-stat-label {
+            font-size: 11px;
+            color: #888;
+        }
+
+        .suggested-action {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.2), rgba(76, 175, 80, 0.05));
+            border: 1px solid #4caf50;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .suggested-title {
+            font-size: 12px;
+            color: #4caf50;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .suggested-text {
+            font-size: 14px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-btn.primary {
+            background: #4caf50;
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: #252545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🎛️ Centro de <span>Control</span></div>
+        <div class="header-right">
+            <div class="live-indicator">
+                <div class="live-dot"></div>
+                <span>EN VIVO</span>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar">JR</div>
+                <span>Juan Rodríguez</span>
+            </div>
+            <div class="clock" id="clock">21:58</div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- LEFT COLUMN -->
+        <div class="left-column">
+            <!-- KPIs -->
+            <div class="kpis-row">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">💰</span>
+                        <span class="kpi-trend up">+12%</span>
+                    </div>
+                    <div class="kpi-value">$485.600</div>
+                    <div class="kpi-label">Ventas del día</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">🪑</span>
+                    </div>
+                    <div class="kpi-value">14/18</div>
+                    <div class="kpi-label">Mesas ocupadas</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">⏱️</span>
+                        <span class="kpi-trend down">+5min</span>
+                    </div>
+                    <div class="kpi-value">18 min</div>
+                    <div class="kpi-label">Tiempo promedio cocina</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">🛵</span>
+                    </div>
+                    <div class="kpi-value">23</div>
+                    <div class="kpi-label">Pedidos delivery</div>
+                </div>
+            </div>
+
+            <!-- SALON MAP -->
+            <div class="salon-section">
+                <div class="section-header">
+                    <span class="section-title">Mapa del Salón</span>
+                    <div class="section-actions">
+                        <button class="filter-btn active">Todos</button>
+                        <button class="filter-btn">Alertas</button>
+                        <button class="filter-btn">Camping</button>
+                    </div>
+                </div>
+
+                <div class="salon-map">
+                    <div class="mesa libre" onclick="openMesaDetail(1)">
+                        <span class="mesa-numero">1</span>
+                        <span class="mesa-tiempo">Libre</span>
+                    </div>
+                    <div class="mesa ocupada" onclick="openMesaDetail(2)">
+                        <span class="mesa-numero">2</span>
+                        <span class="mesa-tiempo">1:20h</span>
+                        <span class="mesa-monto">$18.500</span>
+                    </div>
+                    <div class="mesa ocupada" onclick="openMesaDetail(3)">
+                        <span class="mesa-numero">3</span>
+                        <span class="mesa-tiempo">45 min</span>
+                        <span class="mesa-monto">$12.800</span>
+                    </div>
+                    <div class="mesa amarilla" onclick="openMesaDetail(4)">
+                        <span class="mesa-numero">4</span>
+                        <span class="mesa-tiempo">35 min sin pedido</span>
+                        <span class="mesa-monto">$8.200</span>
+                        <span class="mesa-badge">⚠️</span>
+                    </div>
+                    <div class="mesa ocupada" onclick="openMesaDetail(5)">
+                        <span class="mesa-numero">5</span>
+                        <span class="mesa-tiempo">2:05h</span>
+                        <span class="mesa-monto">$52.800</span>
+                    </div>
+                    <div class="mesa libre" onclick="openMesaDetail(6)">
+                        <span class="mesa-numero">6</span>
+                        <span class="mesa-tiempo">Libre</span>
+                    </div>
+
+                    <div class="mesa roja" onclick="openMesaDetail(7)">
+                        <span class="mesa-numero">7</span>
+                        <span class="mesa-tiempo">Pagó hace 25 min</span>
+                        <span class="mesa-monto">PAGADO</span>
+                        <span class="mesa-badge">CAMPING</span>
+                    </div>
+                    <div class="mesa ocupada" onclick="openMesaDetail(8)">
+                        <span class="mesa-numero">8</span>
+                        <span class="mesa-tiempo">55 min</span>
+                        <span class="mesa-monto">$24.100</span>
+                    </div>
+                    <div class="mesa ocupada" onclick="openMesaDetail(9)">
+                        <span class="mesa-numero">9</span>
+                        <span class="mesa-tiempo">1:10h</span>
+                        <span class="mesa-monto">$31.500</span>
+                    </div>
+                    <div class="mesa libre" onclick="openMesaDetail(10)">
+                        <span class="mesa-numero">10</span>
+                        <span class="mesa-tiempo">Libre</span>
+                    </div>
+                    <div class="mesa ocupada" onclick="openMesaDetail(11)">
+                        <span class="mesa-numero">11</span>
+                        <span class="mesa-tiempo">40 min</span>
+                        <span class="mesa-monto">$15.600</span>
+                    </div>
+                    <div class="mesa roja" onclick="openMesaDetail(12)">
+                        <span class="mesa-numero">12</span>
+                        <span class="mesa-tiempo">Pagó hace 18 min</span>
+                        <span class="mesa-monto">PAGADO</span>
+                        <span class="mesa-badge">CAMPING</span>
+                    </div>
+
+                    <div class="mesa ocupada" onclick="openMesaDetail(13)">
+                        <span class="mesa-numero">13</span>
+                        <span class="mesa-tiempo">25 min</span>
+                        <span class="mesa-monto">$9.800</span>
+                    </div>
+                    <div class="mesa libre" onclick="openMesaDetail(14)">
+                        <span class="mesa-numero">14</span>
+                        <span class="mesa-tiempo">Libre</span>
+                    </div>
+                    <div class="mesa ocupada" onclick="openMesaDetail(15)">
+                        <span class="mesa-numero">15</span>
+                        <span class="mesa-tiempo">1:35h</span>
+                        <span class="mesa-monto">$42.300</span>
+                    </div>
+                    <div class="mesa ocupada" onclick="openMesaDetail(16)">
+                        <span class="mesa-numero">16</span>
+                        <span class="mesa-tiempo">50 min</span>
+                        <span class="mesa-monto">$18.900</span>
+                    </div>
+                    <div class="mesa amarilla" onclick="openMesaDetail(17)">
+                        <span class="mesa-numero">17</span>
+                        <span class="mesa-tiempo">28 min sin pedido</span>
+                        <span class="mesa-monto">$6.500</span>
+                        <span class="mesa-badge">⚠️</span>
+                    </div>
+                    <div class="mesa ocupada" onclick="openMesaDetail(18)">
+                        <span class="mesa-numero">18</span>
+                        <span class="mesa-tiempo">15 min</span>
+                        <span class="mesa-monto">$4.200</span>
+                    </div>
+                </div>
+
+                <div class="salon-legend">
+                    <div class="legend-item">
+                        <div class="legend-dot legend-verde"></div>
+                        <span>Libre</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot legend-azul"></div>
+                        <span>Ocupada</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot legend-amarillo"></div>
+                        <span>Sin actividad</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot legend-rojo"></div>
+                        <span>Camping</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-column">
+            <!-- DELIVERY CONTROL -->
+            <div class="delivery-section">
+                <div class="section-header">
+                    <span class="section-title">Control Delivery</span>
+                </div>
+
+                <div class="delivery-status">
+                    <div class="delivery-info">
+                        <span class="delivery-icon">🛵</span>
+                        <div class="delivery-text">
+                            <h4>Delivery Activo</h4>
+                            <span>Rappi, PedidosYa conectados</span>
+                        </div>
+                    </div>
+                    <div class="delivery-toggle" onclick="toggleDelivery(this)"></div>
+                </div>
+
+                <div class="delivery-stats">
+                    <div class="delivery-stat">
+                        <div class="delivery-stat-value">8</div>
+                        <div class="delivery-stat-label">En preparación</div>
+                    </div>
+                    <div class="delivery-stat">
+                        <div class="delivery-stat-value">35 min</div>
+                        <div class="delivery-stat-label">Tiempo estimado</div>
+                    </div>
+                </div>
+
+                <div class="throttle-warning active">
+                    <span class="throttle-icon">⚠️</span>
+                    <div class="throttle-text">
+                        <h4>Válvula Activada</h4>
+                        <span>Cocina al 85% capacidad. Tiempo extendido a 45 min.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ALERTS -->
+            <div class="alerts-section">
+                <div class="section-header">
+                    <span class="section-title">Alertas en Vivo</span>
+                </div>
+
+                <div class="alerts-list">
+                    <div class="alert-item urgente">
+                        <span class="alert-icon">🔴</span>
+                        <div class="alert-content">
+                            <div class="alert-title">Mesa 7 - Camping 25 min</div>
+                            <div class="alert-desc">Cliente pagó y no se retiró. Hay espera.</div>
+                        </div>
+                        <span class="alert-time">Ahora</span>
+                    </div>
+
+                    <div class="alert-item urgente">
+                        <span class="alert-icon">🔴</span>
+                        <div class="alert-content">
+                            <div class="alert-title">Mesa 12 - Camping 18 min</div>
+                            <div class="alert-desc">Cliente pagó y no se retiró.</div>
+                        </div>
+                        <span class="alert-time">2 min</span>
+                    </div>
+
+                    <div class="alert-item warning">
+                        <span class="alert-icon">🟡</span>
+                        <div class="alert-content">
+                            <div class="alert-title">Mesa 4 - Sin actividad</div>
+                            <div class="alert-desc">35 min sin nuevo pedido. ¿Ofrecer postre?</div>
+                        </div>
+                        <span class="alert-time">5 min</span>
+                    </div>
+
+                    <div class="alert-item warning">
+                        <span class="alert-icon">🟡</span>
+                        <div class="alert-content">
+                            <div class="alert-title">Cocina demorada</div>
+                            <div class="alert-desc">3 platos superan los 20 min de preparación.</div>
+                        </div>
+                        <span class="alert-time">8 min</span>
+                    </div>
+
+                    <div class="alert-item info">
+                        <span class="alert-icon">🔵</span>
+                        <div class="alert-content">
+                            <div class="alert-title">Stock bajo: Salmón</div>
+                            <div class="alert-desc">Quedan solo 2 porciones disponibles.</div>
+                        </div>
+                        <span class="alert-time">15 min</span>
+                    </div>
+
+                    <div class="alert-item info">
+                        <span class="alert-icon">🔵</span>
+                        <div class="alert-content">
+                            <div class="alert-title">Reserva próxima</div>
+                            <div class="alert-desc">Mesa para 8 personas en 30 min.</div>
+                        </div>
+                        <span class="alert-time">20 min</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MERMAS -->
+            <div class="mermas-section">
+                <div class="section-header">
+                    <span class="section-title">Mermas del Día</span>
+                </div>
+
+                <div class="mermas-summary">
+                    <div>
+                        <div class="mermas-total">$12.400</div>
+                        <div class="mermas-label">Total en mermas hoy</div>
+                    </div>
+                    <span style="font-size: 32px;">📉</span>
+                </div>
+
+                <div class="mermas-list">
+                    <div class="merma-item">
+                        <div class="merma-reason">
+                            <span class="merma-icon">🍽️</span>
+                            <span>Plato devuelto - Mesa 8</span>
+                        </div>
+                        <span class="merma-amount">-$8.500</span>
+                    </div>
+                    <div class="merma-item">
+                        <div class="merma-reason">
+                            <span class="merma-icon">💧</span>
+                            <span>Bebida derramada</span>
+                        </div>
+                        <span class="merma-amount">-$2.400</span>
+                    </div>
+                    <div class="merma-item">
+                        <div class="merma-reason">
+                            <span class="merma-icon">❌</span>
+                            <span>Error de carga</span>
+                        </div>
+                        <span class="merma-amount">-$1.500</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MESA DETAIL -->
+    <div class="modal-overlay" id="modal-mesa">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Detalle de Mesa</span>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div class="mesa-detail">
+                <div class="mesa-detail-header">
+                    <span class="mesa-detail-number">Mesa 7</span>
+                    <span class="mesa-detail-status status-camping">CAMPING</span>
+                </div>
+                <div class="mesa-detail-stats">
+                    <div class="detail-stat">
+                        <div class="detail-stat-value">3</div>
+                        <div class="detail-stat-label">Comensales</div>
+                    </div>
+                    <div class="detail-stat">
+                        <div class="detail-stat-value">1:45h</div>
+                        <div class="detail-stat-label">Tiempo total</div>
+                    </div>
+                    <div class="detail-stat">
+                        <div class="detail-stat-value">25 min</div>
+                        <div class="detail-stat-label">Post-pago</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="suggested-action">
+                <div class="suggested-title">💡 Acción Sugerida</div>
+                <div class="suggested-text">
+                    Ofrecer café de cortesía en la barra o invitar con un digestivo en el sector de espera.
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="modal-btn secondary" onclick="notificarMozo()">
+                    📢 Notificar Mozo
+                </button>
+                <button class="modal-btn primary" onclick="marcarGestionado()">
+                    ✓ Marcar Gestionado
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent =
+                now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        function toggleDelivery(el) {
+            el.classList.toggle('off');
+        }
+
+        function openMesaDetail(numero) {
+            document.getElementById('modal-mesa').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-mesa').classList.remove('active');
+        }
+
+        function notificarMozo() {
+            alert('Notificación enviada al mozo asignado');
+            closeModal();
+        }
+
+        function marcarGestionado() {
+            alert('Mesa marcada como gestionada');
+            closeModal();
+        }
+
+        // Simular actualizaciones en vivo
+        setInterval(() => {
+            // Aquí irían las actualizaciones WebSocket
+        }, 5000);
+    </script>
+</body>
+</html>
